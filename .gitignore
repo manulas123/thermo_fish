@@ -1,0 +1,19 @@
+# Binários e objetos gerados pela compilação
+build/
+*.exe
+*.o
+*.obj
+*.a
+*.dll
+*.pdb
+
+# Logs gerados em execução (a pasta é mantida pelo .gitkeep)
+logs/*
+!logs/.gitkeep
+*.log
+
+# Editores / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
