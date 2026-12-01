@@ -6,6 +6,7 @@ Instruções permanentes para o assistente (Claude Code) neste repositório.
 
 - **Disciplina:** Sistemas Operacionais — AED2: Programação com Chamadas de Sistema.
 - **Dupla:** Emanuel Filipy e Matheus Caetano. **Entrega:** 03/12/2026.
+- **Repositório:** https://github.com/manulas123/thermo_fish (branch `main`, remote `origin`).
 - **Uso de IA:** permitido pela professora desde que os artefatos sejam mostrados →
   todo prompt é registrado em `docs/prompts.md`.
 - **Produto:** sistema de segurança que monitora a temperatura de freezers e câmaras frias

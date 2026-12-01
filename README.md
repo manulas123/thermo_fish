@@ -4,6 +4,7 @@ Monitor de temperatura de freezers e câmaras frias para a peixaria **Atacarejo 
 
 > Trabalho de **Sistemas Operacionais — AED2: Programação com Chamadas de Sistema**
 > Dupla: **Emanuel Filipy** e **Matheus Caetano** · Entrega: **03/12/2026**
+> Repositório: <https://github.com/manulas123/thermo_fish>
 
 ## O que o sistema faz
 
