@@ -130,3 +130,21 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - `mingw32-make` e `.\build.bat run`: compilaram sem warnings e imprimiram a mensagem esperada.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 1 — Protocolo e firmware | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 1" de [plano.md](plano.md).
+
+**Resultado:** `docs/protocolo.md`, `firmware/thermofish/thermofish.ino`, `docs/decisoes.md`.
+
+**Verificação automática:**
+
+- `winget install ArduinoSA.CLI` parou no pedido de administrador (UAC) e foi cancelado; usada a versão
+  portátil do `arduino-cli`, fora do projeto.
+- `arduino-cli compile --warnings all -b arduino:avr:uno firmware/thermofish`: compilou, 11026 bytes (34%)
+  de flash e 511 bytes (24%) de RAM. Avisos vistos no fim da saída: só no núcleo do Arduino (`new.cpp`).
+- Não compilado para ESP32 e não executado em placa física.
+
+**Revisão da dupla:** (preencher pela dupla)
