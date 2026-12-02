@@ -13,3 +13,8 @@
 | 2 | Período de envio = 1 s ÷ speed, mínimo de 100 ms | Acelera a física sem inundar o pipe. |
 | 2 | Opção `--duracao <s>` no simulador | Encerramento limpo em testes e demo, sem matar processo. |
 | 2 | Cenário começa a contar no primeiro cliente conectado | A demo não depende da ordem em que as janelas abrem. |
+| 3 | Só `DATA` conta para o watchdog (não `PONG`/`ERR`) | Placa viva com sensor quebrado não pode parecer saudável. |
+| 3 | Watchdog na thread principal, reconexão na leitora | O alarme dispara mesmo se a leitora travar. |
+| 3 | Fila cheia descarta o evento mais antigo e conta | O estado mais novo é o que importa; `DATA` repete a informação de energia. |
+| 3 | Opção `--duracao <s>` no app | Encerramento limpo em testes e demo. |
+| 3 | Faixa exige `max - min >= 2` | Com histerese de 0,5 °C de cada lado, faixa menor não voltaria a NORMAL. |

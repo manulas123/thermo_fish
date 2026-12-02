@@ -167,3 +167,22 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - `transport_serial.c` foi apenas compilado: não há porta COM disponível.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 3 — Núcleo do aplicativo | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 3" de [plano.md](plano.md).
+
+**Resultado:** `main.c`, `monitor.c`, `opcoes.c`, `docs/arquitetura.md`.
+
+**Verificação automática:**
+
+- Build sem warnings.
+- `sim --scenario queda-total --speed 10` + `thermofish --sim`: SEM_SINAL após a parada dos dados;
+  ao iniciar outro simulador (ruido-serial) o app reconectou, mostrou "SINAL DE VOLTA" e contou
+  7 linhas inválidas.
+- `thermofish --port COM77` (porta inexistente): erro legível do Windows e SEM_SINAL, sem travar.
+- Ctrl+C enviado com `GenerateConsoleCtrlEvent`: .
+
+**Revisão da dupla:** (preencher pela dupla)

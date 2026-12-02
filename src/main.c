@@ -1,58 +1,139 @@
-/*
- * ThermoFish — programa "hello" inicial (Prompt 0).
- * Serve só para validar a cadeia de compilação (gcc MinGW-w64 + Makefile/build.bat)
- * já escrevendo no console por chamada de sistema, como o resto do projeto fará.
- */
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+/* ThermoFish - aplicativo de monitoramento: thread principal. */
+#include <stdio.h>
 
-/* Mostra na saída de erro qual chamada falhou e a descrição do código de erro do SO. */
-static void reportar_erro(const char *chamada, DWORD codigo)
+#include "erro.h"
+#include "monitor.h"
+#include "opcoes.h"
+#include "transport.h"
+
+#define PULSO_MS 500
+
+static HANDLE ev_parar;
+static HANDLE ev_terminou;
+
+/* SetConsoleCtrlHandler: o Windows chama esta função em outra thread no Ctrl+C ou ao fechar
+ * a janela. Ela pede a parada e, no fechamento, segura o processo até a limpeza acabar. */
+static BOOL WINAPI ao_ctrl(DWORD tipo)
 {
-    char texto[512];
-    char linha[640];
-
-    /* FormatMessageA: pede ao próprio Windows a descrição legível do código de erro. */
-    if (FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-                       NULL, codigo, 0, texto, (DWORD)sizeof texto, NULL) == 0) {
-        lstrcpynA(texto, "(sem descrição disponível)\r\n", (int)sizeof texto);
+    SetEvent(ev_parar);
+    if (tipo == CTRL_CLOSE_EVENT || tipo == CTRL_LOGOFF_EVENT || tipo == CTRL_SHUTDOWN_EVENT) {
+        WaitForSingleObject(ev_terminou, 4500);
     }
-    int n = wsprintfA(linha, "ERRO em %s (código %lu): %s", chamada, (unsigned long)codigo, texto);
+    return TRUE;
+}
 
-    /* GetStdHandle + WriteFile na saída de erro: mesmo mecanismo de E/S do resto do sistema. */
-    HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
-    if (err != INVALID_HANDLE_VALUE && err != NULL) {
-        DWORD escritos;
-        WriteFile(err, linha, (DWORD)n, &escritos, NULL);
+static void tratar_evento(const Evento *e, ULONGLONG *ultimo_dado, bool *sem_sinal)
+{
+    char texto[640];
+    switch (e->tipo) {
+    case EV_CONECTADO:
+        printf("conectado\n");
+        break;
+    case EV_DESCONECTADO:
+        if (e->erro != 0) {
+            erro_texto("conexão", e->erro, texto, sizeof texto);
+            printf("%s\n", texto);
+        } else {
+            printf("sem dados; reconectando\n");
+        }
+        break;
+    case EV_MENSAGEM:
+        if (e->msg.tipo == MSG_DATA) {
+            *ultimo_dado = GetTickCount64();
+            if (*sem_sinal) printf("SINAL DE VOLTA\n");
+            *sem_sinal = false;
+            printf("%.2f °C porta=%d energia=%d\n", e->msg.temp, e->msg.porta, e->msg.energia);
+        } else if (e->msg.tipo == MSG_PWR_LOST || e->msg.tipo == MSG_PWR_OK) {
+            printf("energia %s\n", e->msg.tipo == MSG_PWR_OK ? "voltou" : "caiu");
+        }
+        break;
     }
 }
 
-int main(void)
+static void executar(Monitor *m, int duracao_s)
 {
-    static const char msg[] = "ThermoFish: ambiente de compilação OK.\r\n";
+    HANDLE esperas[2] = { ev_parar, m->novidade };
+    ULONGLONG inicio = GetTickCount64();
+    ULONGLONG ultimo_dado = inicio;
+    bool sem_sinal = false;
 
-    /* SetConsoleOutputCP: define a página de código do console como UTF-8 para os acentos.
-     * Falha aqui não impede a execução (ex.: saída redirecionada), então só avisa. */
+    for (;;) {
+        /* WaitForMultipleObjects: dorme até haver parada, evento novo ou o pulso do watchdog. */
+        DWORD r = WaitForMultipleObjects(2, esperas, FALSE, PULSO_MS);
+        if (r == WAIT_OBJECT_0) {
+            return;
+        }
+        if (r == WAIT_FAILED) {
+            erro_mostrar("WaitForMultipleObjects", GetLastError());
+            return;
+        }
+        Evento e;
+        while (monitor_retirar(m, &e)) {
+            tratar_evento(&e, &ultimo_dado, &sem_sinal);
+        }
+        ULONGLONG agora = GetTickCount64();
+        if (!sem_sinal && agora - ultimo_dado > MONITOR_WATCHDOG_MS) {
+            sem_sinal = true;
+            printf("SEM_SINAL\n");
+        }
+        fflush(stdout);
+        if (duracao_s != 0 && agora - inicio >= (ULONGLONG)duracao_s * 1000) {
+            return;
+        }
+    }
+}
+
+static DWORD iniciar_e_executar(const Opcoes *o)
+{
+    Transport t;
+    Monitor m;
+    DWORD erro = o->sim ? transport_pipe_init(&t, ev_parar) : transport_serial_init(&t, o->porta, ev_parar);
+    if (erro != 0) {
+        return erro;
+    }
+    erro = monitor_iniciar(&m, &t, ev_parar);
+    if (erro == 0) {
+        executar(&m, o->duracao_s);
+        SetEvent(ev_parar);
+        printf("linhas inválidas: %lu\n", monitor_invalidas(&m));
+        erro = monitor_encerrar(&m);
+    }
+    transport_destruir(&t);
+    return erro;
+}
+
+int main(int argc, char **argv)
+{
+    Opcoes o;
+    const char *motivo = "";
+
+    /* SetConsoleOutputCP: console em UTF-8 para os acentos. */
     if (!SetConsoleOutputCP(CP_UTF8)) {
-        reportar_erro("SetConsoleOutputCP", GetLastError());
+        erro_mostrar("SetConsoleOutputCP", GetLastError());
     }
-
-    /* GetStdHandle: obtém o HANDLE da saída padrão que o SO entregou ao processo. */
-    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (out == INVALID_HANDLE_VALUE || out == NULL) {
-        DWORD codigo = GetLastError();
-        reportar_erro("GetStdHandle", codigo);
-        return (int)codigo;
+    if (!opcoes_ler(argc, argv, &o, &motivo)) {
+        printf("Argumento inválido: %s\n"
+               "Uso: thermofish.exe --sim | --port COMx [--min -24] [--max -18]\n"
+               "                    [--tolerancia SEGUNDOS] [--duracao SEGUNDOS]\n", motivo);
+        return 2;
     }
-
-    /* WriteFile: chamada de escrita genérica do Windows — a mesma que será usada
-     * para a porta serial e para o log; aqui escreve no console. */
-    DWORD escritos = 0;
-    if (!WriteFile(out, msg, (DWORD)(sizeof msg - 1), &escritos, NULL)) {
-        DWORD codigo = GetLastError();
-        reportar_erro("WriteFile", codigo);
-        return (int)codigo;
+    /* CreateEvent (reset manual): uma vez sinalizado, todas as esperas o enxergam. */
+    ev_parar = CreateEventA(NULL, TRUE, FALSE, NULL);
+    ev_terminou = CreateEventA(NULL, TRUE, FALSE, NULL);
+    if (ev_parar == NULL || ev_terminou == NULL) {
+        erro_mostrar("CreateEvent", GetLastError());
+        return 1;
     }
-
-    return 0;
+    if (!SetConsoleCtrlHandler(ao_ctrl, TRUE)) {
+        erro_mostrar("SetConsoleCtrlHandler", GetLastError());
+        return 1;
+    }
+    DWORD erro = iniciar_e_executar(&o);
+    if (erro != 0) {
+        erro_mostrar("execução", erro);
+    }
+    printf("encerrado\n");
+    fflush(stdout);
+    SetEvent(ev_terminou);
+    return erro == 0 ? 0 : 1;
 }
