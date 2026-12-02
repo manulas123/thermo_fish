@@ -148,3 +148,22 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - Não compilado para ESP32 e não executado em placa física.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 2 — Transporte e simulador | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 2" de [plano.md](plano.md).
+
+**Resultado:** `transport*.c`, `protocol.c`, `erro.c`, `sim/sim.c`, `tests/cliente_min.c`, Makefile e build.bat.
+
+**Verificação automática:**
+
+- `mingw32-make` e `.\build.bat`: sem warnings (`-Wall -Wextra -Wpedantic -Werror`).
+- `sim.exe --scenario X --speed 10` com `cliente_min.exe`: normal 48 linhas válidas e 0 inválidas;
+  queda-energia 49 válidas, 0 inválidas, com `PWR,LOST` recebido; ruido-serial 36 válidas e 12 inválidas.
+- Correção: o código que corrompia linhas no simulador foi simplificado e testado de novo
+  (25 válidas, 5 inválidas em 3 s).
+- `transport_serial.c` foi apenas compilado: não há porta COM disponível.
+
+**Revisão da dupla:** (preencher pela dupla)
