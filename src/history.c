@@ -220,11 +220,11 @@ DWORD hist_reter(const char *dir, const SYSTEMTIME *agora, int *apagados)
     int n;
     *apagados = 0;
     DWORD erro = hist_listar(dir, datas, &n);
-    for (int i = 0; erro == 0 && i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (tempo_dias(&datas[i], agora) > HIST_DIAS) {
             char nome[MAX_PATH];
             caminho(nome, sizeof nome, dir, &datas[i]);
-            /* DeleteFile: aplica a retenção de 4 dias. */
+            /* DeleteFile: aplica a retenção de 4 dias. Um arquivo preso não impede os outros. */
             if (DeleteFileA(nome)) (*apagados)++;
             else erro = GetLastError();
         }
@@ -323,20 +323,33 @@ static DWORD abrir_dia(Historico *h, const SYSTEMTIME *agora)
     return 0;
 }
 
-DWORD hist_abrir(Historico *h, const char *dir, const SYSTEMTIME *agora)
+/* Garante a pasta, aplica a retenção e abre o arquivo do dia. */
+static DWORD preparar_dia(Historico *h, const SYSTEMTIME *agora)
 {
     int apagados;
+    /* CreateDirectory: a pasta pode não existir na primeira execução. */
+    if (!CreateDirectoryA(h->dir, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
+        return GetLastError();
+    }
+    DWORD erro_retencao = hist_reter(h->dir, agora, &apagados);
+    DWORD erro = abrir_dia(h, agora);
+    if (erro == 0 && erro_retencao != 0) {
+        /* arquivo antigo preso por outro programa: não impede de gravar, só fica registrado */
+        char texto[64];
+        snprintf(texto, sizeof texto, "retencao falhou (codigo %lu)", erro_retencao);
+        erro = gravar(h, agora, "ERRO", texto);
+    }
+    return erro;
+}
+
+DWORD hist_abrir(Historico *h, const char *dir, const SYSTEMTIME *agora)
+{
     memset(h, 0, sizeof *h);
     h->arquivo = INVALID_HANDLE_VALUE;
     if (snprintf(h->dir, sizeof h->dir, "%s", dir) >= (int)sizeof h->dir) {
         return ERROR_FILENAME_EXCED_RANGE;
     }
-    /* CreateDirectory: a pasta pode não existir na primeira execução. */
-    if (!CreateDirectoryA(dir, NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
-        return GetLastError();
-    }
-    DWORD erro = hist_reter(dir, agora, &apagados);
-    return erro != 0 ? erro : abrir_dia(h, agora);
+    return preparar_dia(h, agora);
 }
 
 DWORD hist_registrar(Historico *h, const SYSTEMTIME *agora, const char *evento, const char *dados)
@@ -346,15 +359,7 @@ DWORD hist_registrar(Historico *h, const SYSTEMTIME *agora, const char *evento, 
         hist_fechar(h);   /* virada do dia */
     }
     if (h->arquivo == INVALID_HANDLE_VALUE) {
-        int apagados;
-        DWORD erro_retencao = hist_reter(h->dir, agora, &apagados);
-        erro = abrir_dia(h, agora);
-        if (erro == 0 && erro_retencao != 0) {
-            /* não impede de gravar: fica registrado e é tentado de novo amanhã */
-            char texto[64];
-            snprintf(texto, sizeof texto, "retencao falhou (codigo %lu)", erro_retencao);
-            erro = gravar(h, agora, "ERRO", texto);
-        }
+        erro = preparar_dia(h, agora);
     }
     return erro != 0 ? erro : gravar(h, agora, evento, dados);
 }

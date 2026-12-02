@@ -37,7 +37,7 @@ aconteceu e se o registro é confiável.
 
 Todo o acesso ao sistema operacional é feito pela **Win32 API**. Detalhes:
 [arquitetura](docs/arquitetura.md) · [mapa das chamadas de sistema](docs/mapa-syscalls.md) ·
-[alertas](docs/alertas.md) · [protocolo serial](docs/protocolo.md) · [decisões](docs/decisoes.md) ·
+[alertas](docs/alertas.md) · [protocolo serial](docs/protocolo.md) · [decisões](docs/decisoes.md) · [auditoria](docs/auditoria.md) ·
 [testes](docs/testes.md)
 
 ## Como compilar
@@ -131,7 +131,7 @@ docs/      documentação e prompts      logs/      histórico (fora do git)
 
 **Não testado**
 
-- Firmware em placa física: foi apenas compilado para Arduino Uno. Para ESP32 não foi compilado.
+- Firmware em placa física: foi apenas compilado, para Arduino Uno e ESP32.
 - Porta COM real: `transport_serial.c` foi compilado, e só o caso de porta inexistente foi executado.
 - Som do alarme: nenhuma pessoa o ouviu durante os testes automáticos.
 - Virada do dia com o aplicativo aberto: só em teste unitário, com datas falsas.

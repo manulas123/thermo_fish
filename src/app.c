@@ -14,11 +14,14 @@
 #include "monitor.h"
 #include "relatorio.h"
 #include "tempo.h"
+#include "texto.h"
 #include "transport.h"
 #include "ui.h"
 
 #define PULSO_MS 250
 #define PERIODO_AMOSTRA_MS 30000
+#define PERIODO_ERRO_MS    30000   /* entre registros de erro repetido do dispositivo */
+#define ESPERA_ALARME_MS   5000    /* entre tentativas de recriar alarm.exe */
 
 typedef struct {
     const Opcoes *o;
@@ -33,7 +36,11 @@ typedef struct {
     bool conectado, tem_dado, silenciado, sair;
     Estado estado;
     Mensagem ultima;                 /* último DATA */
-    ULONGLONG inicio, ultimo_dado, proximo_ponto, proxima_amostra;
+    unsigned causas;                 /* causas de alarme presentes */
+    bool sincronizar;                /* falta mandar faixa e alarme ao dispositivo */
+    DWORD erro_alarme;               /* última falha ao acionar alarm.exe */
+    unsigned long descartados;       /* eventos perdidos já registrados */
+    ULONGLONG inicio, ultimo_dado, proximo_ponto, proxima_amostra, proximo_alarme, proximo_erro;
     double grafico[UI_GRAFICO];
     bool tem_dia;
     SYSTEMTIME dia;
@@ -104,30 +111,34 @@ static void enviar_faixa(App *a)
 
 static void tocar(App *a)
 {
-    char motivo[96];
-    switch (a->estado) {
-    case EST_QUEDA_ENERGIA:
-        strcpy(motivo, "Queda de energia no freezer");
-        break;
-    case EST_SEM_SINAL:
-        strcpy(motivo, "Sem sinal do dispositivo");
-        break;
-    default:
-        snprintf(motivo, sizeof motivo, "Temperatura fora da faixa: %.2f °C", a->ultima.temp);
-        break;
-    }
+    char motivo[112];
+    Texto t;
+    texto_iniciar(&t, motivo, sizeof motivo);
+    if (a->causas & CAUSA_ENERGIA) texto_f(&t, "Queda de energia no freezer. ");
+    if (a->causas & CAUSA_SINAL) texto_f(&t, "Sem sinal do dispositivo. ");
+    if (a->causas & CAUSA_TEMPERATURA) texto_f(&t, "Temperatura fora da faixa: %.2f °C.", a->ultima.temp);
+
     DWORD erro = alarme_tocar(&a->alarme, motivo);
-    if (erro != 0) erro_registrado(a, "alarm.exe", erro);
+    /* registra só quando o motivo da falha muda, para não encher o histórico */
+    if (erro != 0 && erro != a->erro_alarme) erro_registrado(a, "alarm.exe", erro);
+    a->erro_alarme = erro;
+    a->proximo_alarme = GetTickCount64() + ESPERA_ALARME_MS;
     comandar(a, "ALARM,ON");
 }
 
 static void aplicar_estado(App *a)
 {
     Estado novo = alerta_estado(&a->alerta);
-    if (novo == a->estado) {
+    unsigned causas = alerta_causas(&a->alerta);
+    /* uma causa nova precisa soar mesmo que o estado mostrado não mude (ex.: o sinal some
+     * durante uma queda de energia já silenciada) */
+    bool causa_nova = (causas & ~a->causas) != 0;
+    a->causas = causas;
+    if (novo == a->estado && !causa_nova) {
         return;
     }
-    avisar(a, "Estado: %s -> %s", alerta_nome(a->estado), alerta_nome(novo));
+    avisar(a, "Estado: %s -> %s%s", alerta_nome(a->estado), alerta_nome(novo),
+           novo == a->estado ? " (nova causa de alarme)" : "");
     if (a->tem_dado && !a->alerta.sem_sinal) {
         registrar(a, "MUDANCA_ESTADO", "de=%s;para=%s;temp=%.2f;fora=%d", alerta_nome(a->estado),
                   alerta_nome(novo), a->ultima.temp, alerta_fora(&a->alerta, a->ultima.temp));
@@ -182,15 +193,22 @@ static void tratar_dado(App *a, const Mensagem *m)
     }
 }
 
+/* Deixa o dispositivo igual ao app. Feito no primeiro DATA, e não na conexão: abrir a porta
+ * reinicia o Arduino (DTR), que perderia comandos enviados durante o boot. */
+static void sincronizar(App *a)
+{
+    a->sincronizar = false;
+    enviar_faixa(a);
+    comandar(a, alerta_soando(a->estado) && !a->silenciado ? "ALARM,ON" : "ALARM,OFF");
+}
+
 static void tratar_evento(App *a, const Evento *e)
 {
     switch (e->tipo) {
     case EV_CONECTADO:
         a->conectado = true;
+        a->sincronizar = true;
         avisar(a, "Conectado");
-        enviar_faixa(a);
-        comandar(a, "PING");
-        if (alerta_soando(a->estado) && !a->silenciado) comandar(a, "ALARM,ON");
         break;
     case EV_DESCONECTADO:
         a->conectado = false;
@@ -204,11 +222,17 @@ static void tratar_evento(App *a, const Evento *e)
             definir_energia(a, e->msg.tipo == MSG_PWR_OK);
         } else if (e->msg.tipo == MSG_ERR) {
             avisar(a, "Dispositivo: erro %s", e->msg.texto);
-            registrar(a, "ERRO", "dispositivo: %s", e->msg.texto);
+            if (GetTickCount64() >= a->proximo_erro) {   /* sensor em falha repete a cada 1 s */
+                registrar(a, "ERRO", "dispositivo: %s", e->msg.texto);
+                a->proximo_erro = GetTickCount64() + PERIODO_ERRO_MS;
+            }
         }
         break;
     }
     aplicar_estado(a);
+    if (a->sincronizar && e->tipo == EV_MENSAGEM && e->msg.tipo == MSG_DATA) {
+        sincronizar(a);
+    }
 }
 
 static void concluir_faixa(App *a)
@@ -318,8 +342,14 @@ static void pulso(App *a, ULONGLONG agora)
         a->alerta.sem_sinal = true;
     }
     aplicar_estado(a);
-    if (alerta_soando(a->estado) && !a->silenciado && !alarme_vivo(&a->alarme)) {
+    if (alerta_soando(a->estado) && !a->silenciado && agora >= a->proximo_alarme &&
+        !alarme_vivo(&a->alarme)) {
         tocar(a);
+    }
+    unsigned long descartados = monitor_descartados(&a->monitor);
+    if (descartados != a->descartados) {
+        a->descartados = descartados;
+        registrar(a, "ERRO", "fila cheia: %lu eventos descartados", descartados);
     }
     if (agora >= a->proximo_ponto) {
         memmove(a->grafico, a->grafico + 1, sizeof a->grafico - sizeof a->grafico[0]);
@@ -390,7 +420,9 @@ static DWORD iniciar_historico(App *a)
     /* antes de abrir: a própria abertura pode gravar um registro */
     bool havia = hist_ultimo(a->o->logs, &ultimo);
     DWORD erro = hist_abrir(&a->historico, a->o->logs, &agora);
-    if (erro != 0) return erro;
+    /* Só o uso indevido impede de rodar: outra instância na mesma pasta ou nome longo demais.
+     * Nas outras falhas (disco, permissão) o monitoramento segue, e registrar() tenta de novo. */
+    if (erro == ERROR_SHARING_VIOLATION || erro == ERROR_FILENAME_EXCED_RANGE) return erro;
     registrar(a, "INICIO", "faixa=%.2f a %.2f;tolerancia=%d;origem=%s", a->o->min, a->o->max,
               a->o->tolerancia_s, a->transporte.caminho);
     long long s = havia ? hist_lacuna(&ultimo, &agora) : 0;

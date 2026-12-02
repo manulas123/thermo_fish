@@ -87,6 +87,21 @@ static void estado_sem_sinal_e_prioridade(void)
     VERIFICAR(alerta_estado(&a) == EST_QUEDA_ENERGIA);
 }
 
+/* A queda de energia encobre as outras no estado, mas cada causa nova precisa aparecer. */
+static void estado_causas_encobertas(void)
+{
+    Alerta a = novo();
+    VERIFICAR(alerta_causas(&a) == 0);
+    a.sem_energia = true;
+    VERIFICAR(alerta_causas(&a) == CAUSA_ENERGIA);
+    alerta_temperatura(&a, -10.0, 0);
+    VERIFICAR(alerta_causas(&a) == CAUSA_ENERGIA);   /* ATENCAO ainda não é alarme */
+    alerta_temperatura(&a, -10.0, 300001);
+    a.sem_sinal = true;
+    VERIFICAR(alerta_causas(&a) == (CAUSA_ENERGIA | CAUSA_SINAL | CAUSA_TEMPERATURA));
+    VERIFICAR(alerta_estado(&a) == EST_QUEDA_ENERGIA);
+}
+
 static void opcoes_padrao_e_invalidas(void)
 {
     Opcoes o;
@@ -111,5 +126,6 @@ void testes_alerta(void)
     TESTE(estado_oscilar_no_limite_alarma);
     TESTE(estado_queda_energia_imediata);
     TESTE(estado_sem_sinal_e_prioridade);
+    TESTE(estado_causas_encobertas);
     TESTE(opcoes_padrao_e_invalidas);
 }

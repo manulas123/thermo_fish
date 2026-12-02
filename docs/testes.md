@@ -4,7 +4,7 @@ Executados em 02/12/2026, Windows 11, gcc 16.2.0 (MSYS2 UCRT64).
 
 ## Automáticos: `mingw32-make test` ou `.\build.bat test`
 
-Resultado: **27 testes, 27 passaram, 0 falharam.**
+Resultado: **29 testes, 29 passaram, 0 falharam.**
 
 | Caso | Entrada | Esperado | Obtido |
 |---|---|---|---|
@@ -22,6 +22,7 @@ Resultado: **27 testes, 27 passaram, 0 falharam.**
 | estado_oscilar_no_limite_alarma | -17,9 / -18,1 alternando por 302 s | ALARME | passou |
 | estado_queda_energia_imediata | energia cai e volta | QUEDA_ENERGIA na hora; NORMAL | passou |
 | estado_sem_sinal_e_prioridade | sem sinal; sem sinal e sem energia | SEM_SINAL; QUEDA_ENERGIA | passou |
+| estado_causas_encobertas | energia cai; depois temperatura além da tolerância e perda de sinal | cada causa aparece; estado continua QUEDA_ENERGIA | passou |
 | opcoes_padrao_e_invalidas | padrão, sem modo, número inválido, faixa invertida | padrão aceito; demais recusados | passou |
 | sha256_vazio / sha256_abc / sha256_dois_blocos | vetores oficiais | hashes oficiais | passou (3) |
 | historico_integro | 2 aberturas no mesmo dia, 12 linhas | íntegro | passou |
@@ -30,6 +31,7 @@ Resultado: **27 testes, 27 passaram, 0 falharam.**
 | historico_linha_interrompida | fragmento no fim do arquivo | detectado; descartado ao reabrir | passou |
 | historico_segunda_instancia | abrir o mesmo dia duas vezes | 2ª abertura: ERROR_SHARING_VIOLATION | passou |
 | retencao_quatro_dias | arquivos falsos de 28/11 a 05/12, hoje = 05/12 | ficam 01/12 a 05/12 | passou |
+| retencao_arquivo_preso | log antigo aberto em outro programa | histórico abre, registra ERRO e apaga os demais | passou |
 | virada_do_dia | registros às 23:59:59 e 00:00:01 | 2 arquivos íntegros | passou |
 | lacuna_detectada | 120 s, 121 s e 1 dia após o último registro | sem lacuna; 121 s; 86400 s | passou |
 | estatisticas_do_dia | log conhecido | mín -21, máx -15, 40 s fora, 1 alarme, 1 queda | passou |
@@ -51,11 +53,15 @@ Resultado: **27 testes, 27 passaram, 0 falharam.**
 | Teclas A, F, H, R, V, Q | console real | ação na tela, no log e no dispositivo | conferidas |
 | Adulteração real | temperatura alterada em cópia do log | `--verify` acusa | "ADULTERADO ... linha 2", código 3 |
 | Lacuna real | reabrir mais de 2 min depois | alerta e registro LACUNA | alerta exibido e LACUNA gravada |
+| Causa nova após silenciar | queda de energia silenciada, depois perda de sinal | volta a soar | voltou, com registro no log |
+| `alarm.exe` ausente | renomeado durante o teste | não encher o log | 1 registro |
+| Histórico inutilizável | `--logs` apontando para um arquivo | avisa e monitora | avisou e monitorou |
+| Vazamento de handles | 60 s, 10 conexões | estável | 67, 67, 67 |
 | Demo | `demo\demo.bat` | menos de 2 min | 92 s, 24 linhas íntegras |
 
 ## Não testado
 
-- Firmware em placa física (só compilado para Arduino Uno com `arduino-cli`; ESP32 não compilado).
+- Firmware em placa física (só compilado para Arduino Uno e ESP32 com `arduino-cli`).
 - `transport_serial.c` com porta COM real.
 - Som do `Beep` ouvido por uma pessoa.
 - Virada do dia com o aplicativo aberto (só em teste unitário).

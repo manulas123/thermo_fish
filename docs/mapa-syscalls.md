@@ -24,11 +24,11 @@ As linhas apontam os usos no código (comentários não contam). O equivalente P
 | Chamada Win32 | Onde | Para quê | Equivalente POSIX |
 |---|---|---|---|
 | `CreateThread` | `src/monitor.c:103` | thread leitora | `pthread_create` |
-| `CreateThread` | `src/alarm.c:96` | ler comandos enquanto o som toca | `pthread_create` |
+| `CreateThread` | `src/alarm.c:97` | ler comandos enquanto o som toca | `pthread_create` |
 | `CreateEventA` | `src/main.c:70, 71` | evento de parada, visto por todas as esperas | `eventfd / pthread_cond` |
 | `CreateEventA` | `src/monitor.c:97` | avisar que há eventos na fila | `eventfd / pthread_cond` |
 | `SetEvent` | `src/monitor.c:24` | acordar a thread principal | `pthread_cond_signal` |
-| `WaitForMultipleObjects` | `src/app.c:360` | esperar parada, evento, tecla ou pulso | `poll / select` |
+| `WaitForMultipleObjects` | `src/app.c:390` | esperar parada, evento, tecla ou pulso | `poll / select` |
 | `WaitForMultipleObjects` | `src/transport.c:24` | esperar dados ou cancelamento | `poll / select` |
 | `WaitForSingleObject` | `src/monitor.c:67, 85, 146` | consultar o pedido de parada | `sem_trywait / poll com 0` |
 | `InitializeCriticalSection` | `src/monitor.c:101` | criar a trava da fila | `pthread_mutex_init` |
@@ -63,7 +63,7 @@ As linhas apontam os usos no código (comentários não contam). O equivalente P
 | `FindNextFileA` | `src/history.c:164` | próximo arquivo | `readdir` |
 | `DeleteFileA` | `src/history.c:228` | retenção de 4 dias | `unlink` |
 | `SetEndOfFile` | `src/history.c:275` | descartar registro interrompido | `ftruncate` |
-| `CreateDirectoryA` | `src/history.c:335` | criar a pasta do histórico | `mkdir` |
+| `CreateDirectoryA` | `src/history.c:331` | criar a pasta do histórico | `mkdir` |
 | `WriteFile` | `src/relatorio.c:144` | gravar relatorio.txt | `write` |
 
 ## Console, sinais, tempo e erros
@@ -77,5 +77,5 @@ As linhas apontam os usos no código (comentários não contam). O equivalente P
 | `WriteFile` | `src/ui.c:19` | desenhar a tela de uma vez | `write` |
 | `GetSystemTime` | `src/tempo.c:12` | data e hora dos registros | `clock_gettime REALTIME` |
 | `SystemTimeToTzSpecificLocalTime` | `src/tempo.c:13` | aplicar o fuso | `localtime_r` |
-| `GetTickCount64` | `src/app.c:173, 375, 419` | relógio monotônico do watchdog | `clock_gettime MONOTONIC` |
+| `GetTickCount64` | `src/app.c:125, 184, 225, 227, 405, 451` | relógio monotônico do watchdog | `clock_gettime MONOTONIC` |
 | `FormatMessageW` | `src/erro.c:14` | texto legível do erro | `strerror` |

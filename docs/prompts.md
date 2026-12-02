@@ -282,3 +282,24 @@ limite do hash em `alertas.md`.
   Para não inventar autoria, README e campos "responsável" ficaram "(preencher pela dupla)".
 
 **Revisão da dupla:** (preencher pela dupla)
+
+## Etapa 8 — Auditoria final | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 3 acima, com o texto da seção "Etapa 8" de [plano.md](plano.md).
+
+**Resultado:** [auditoria.md](auditoria.md), correções no código e dois testes novos.
+
+**Verificação automática:**
+
+- Defeitos reproduzidos antes de corrigir: 18 registros ERRO em cerca de 4 s sem `alarm.exe`; aplicativo
+  recusando iniciar (erro 32) com um log antigo aberto em outro programa.
+- Depois das correções: 1 registro de `alarm.exe`; aplicativo iniciou com o log preso; monitorou com a pasta
+  de histórico inválida; voltou a soar com causa nova após o silêncio.
+- Handles: 67, 67 e 67 em 60 s com 10 conexões.
+- `mingw32-make test`: 29 testes, 29 passaram, sem warnings. `demo\demo.bat` repetida: os mesmos estados,
+  24 linhas íntegras.
+- Firmware compilado para ESP32 (304305 bytes, 23%); avisos vistos no fim da saída: só na biblioteca OneWire.
+- `mapa-syscalls.md` regenerado depois das correções.
+- Clone novo do GitHub, seguindo o README: CLONE_RESULTADO
+
+**Revisão da dupla:** (preencher pela dupla)

@@ -83,8 +83,9 @@ int main(void)
     if (tela == INVALID_HANDLE_VALUE) {
         return (int)GetLastError();
     }
-    /* SetConsoleMode: liga as sequências VT (cores). */
-    if (!SetConsoleOutputCP(CP_UTF8) || !SetConsoleTitleA("ThermoFish - ALARME") ||
+    /* SetStdHandle: manda as mensagens de erro para este console, já que o pai só dá o stdin.
+     * SetConsoleMode: liga as sequências VT (cores). */
+    if (!SetStdHandle(STD_ERROR_HANDLE, tela) || !SetConsoleOutputCP(CP_UTF8) || !SetConsoleTitleA("ThermoFish - ALARME") ||
         !GetConsoleMode(tela, &modo) || !SetConsoleMode(tela, modo | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
         erro_mostrar("configuração do console do alarme", GetLastError());
     }
@@ -92,10 +93,14 @@ int main(void)
     /* CreateEvent e CreateThread: leitura bloqueante do pipe em paralelo com o som. */
     ev_tocar = CreateEventA(NULL, TRUE, FALSE, NULL);
     ev_sair = CreateEventA(NULL, TRUE, FALSE, NULL);
-    if (ev_tocar == NULL || ev_sair == NULL ||
-        CreateThread(NULL, 0, ler_comandos, GetStdHandle(STD_INPUT_HANDLE), 0, NULL) == NULL) {
-        return (int)GetLastError();
+    HANDLE leitora = ev_tocar == NULL || ev_sair == NULL ? NULL
+                   : CreateThread(NULL, 0, ler_comandos, GetStdHandle(STD_INPUT_HANDLE), 0, NULL);
+    if (leitora == NULL) {
+        DWORD erro = GetLastError();
+        erro_mostrar("preparação do alarme", erro);
+        return (int)erro;
     }
+    CloseHandle(leitora);   /* a thread continua; só o handle não é mais necessário */
 
     HANDLE esperas[2] = { ev_sair, ev_tocar };
     bool claro = false;

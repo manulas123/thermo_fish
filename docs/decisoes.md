@@ -37,3 +37,6 @@
 | 6 | Runner próprio (`tests/teste.h`), um executável | Sem dependências externas. |
 | 6 | Testes de histórico em pasta temporária e com datas falsas passadas por parâmetro | Não mexem no relógio do Windows nem nos logs reais. |
 | 6 | Demo usa `--duracao` e `logs\demo` | Encerra sozinha, sem matar processos, e não mistura com o histórico real. |
+| 8 | Causas de alarme (energia, sinal, temperatura) separadas do estado mostrado | Um problema novo soa mesmo se outro já foi silenciado. |
+| 8 | Faixa e alarme enviados ao dispositivo no primeiro `DATA` | Abrir a porta reinicia o Arduino, que perderia comandos no boot. |
+| 8 | Recriar `alarm.exe` e registrar erro repetido têm intervalo mínimo | Uma falha permanente não pode encher o histórico. |

@@ -36,6 +36,12 @@ Estado alerta_estado(const Alerta *a)
     return a->termico;
 }
 
+unsigned alerta_causas(const Alerta *a)
+{
+    return (a->sem_energia ? CAUSA_ENERGIA : 0u) | (a->sem_sinal ? CAUSA_SINAL : 0u) |
+           (a->termico == EST_ALARME ? CAUSA_TEMPERATURA : 0u);
+}
+
 bool alerta_soando(Estado e)
 {
     return e == EST_ALARME || e == EST_QUEDA_ENERGIA || e == EST_SEM_SINAL;

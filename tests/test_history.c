@@ -174,6 +174,28 @@ static void retencao_quatro_dias(void)
     }
 }
 
+/* Um arquivo antigo aberto em outro programa não pode impedir o histórico de abrir. */
+static void retencao_arquivo_preso(void)
+{
+    SYSTEMTIME velho = data(-2, 10, 0, 0);
+    SYSTEMTIME outro = data(-1, 10, 0, 0);
+    SYSTEMTIME hoje = data(5, 8, 0, 0);
+    char nome[MAX_PATH];
+    Historico h;
+    Verificacao v;
+    limpar();
+    criar_log(velho);
+    criar_log(outro);
+    nome_arquivo(nome, &velho);
+    HANDLE preso = CreateFileA(nome, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    VERIFICAR(preso != INVALID_HANDLE_VALUE);
+    VERIFICAR(hist_abrir(&h, pasta, &hoje) == 0);
+    VERIFICAR(existe(&velho) && !existe(&outro) && h.seq == 1);   /* registrou o ERRO */
+    hist_fechar(&h);
+    CloseHandle(preso);
+    VERIFICAR(hist_verificar(pasta, &v) == 0 && v.integro);
+}
+
 static void virada_do_dia(void)
 {
     Historico h;
@@ -240,6 +262,7 @@ void testes_historico(void)
     TESTE(historico_linha_interrompida);
     TESTE(historico_segunda_instancia);
     TESTE(retencao_quatro_dias);
+    TESTE(retencao_arquivo_preso);
     TESTE(virada_do_dia);
     TESTE(lacuna_detectada);
     TESTE(estatisticas_do_dia);
