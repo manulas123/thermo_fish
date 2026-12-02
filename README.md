@@ -160,6 +160,8 @@ O código e os textos foram gerados com Claude Code: veja [uso de IA](docs/uso-d
 
 - [apresentacao/slides.html](apresentacao/slides.html): baixe e abra no navegador. Setas avançam, F é tela
   cheia. [Versão em PDF](apresentacao/slides.pdf), sem interação.
+- [apresentacao/slides-video.html](apresentacao/slides-video.html): versão de 9 slides para o vídeo de até 5 minutos
+  ([PDF](apresentacao/slides-video.pdf), [roteiro](docs/roteiro-video.md)).
 - [docs/relatorio.md](docs/relatorio.md)
 
 ## Uso de IA

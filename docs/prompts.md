@@ -334,3 +334,23 @@ limite do hash em `alertas.md`.
 - SHA-256 do slide conferido com os vetores oficiais ("abc" e vazio); adulteração apontada na linha certa.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Prompt 5 — Roteiro do vídeo e slides resumidos | 02/12/2026 | Emanuel Filipy (slides) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:**
+
+> a apresentação é em ate 5 minutos de video, preciso que monte um roteiro de apresentação que caiba nesse
+> video. pensei na apresentação da ideia, mostrar os freezers e camara fria e o matheus apresentar a parte do
+> codigo e funcionamento. depois quero que resuma os slides para caber neses tempo
+
+**Resultado:** `docs/roteiro-video.md` refeito (4:50) e `apresentacao/slides-video.html` + PDF (9 slides).
+
+**Verificação automática:**
+
+- Falas contadas por script: 437 palavras em 290 s (cerca de 90 por minuto). Não foram cronometradas em voz alta.
+- Demonstração ensaiada com `--speed 5`: energia caiu aos 6 s e voltou aos 30 s; a tecla V deu integridade OK.
+- Slides renderizados no Edge, sem transbordamento.
+
+**Revisão da dupla:** (preencher pela dupla)

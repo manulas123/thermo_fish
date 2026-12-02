@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoFish</title>
+<style>
+:root{--gelo:#e8f1f4;--papel:#f7fbfc;--tinta:#0c2733;--suave:#4b6875;--linha:#bcd3dc;--frio:#0f6f9e;--ambar:#b86a00;--alarme:#c8233a;--roxo:#7a2f8f;--ok:#1b7f5a;--noite:#0a1f2a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#06151d;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:var(--tinta)}
+#palco{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--gelo);overflow:hidden}
+h1,h2,.num{font-family:Bahnschrift,"Segoe UI Semibold","Segoe UI",sans-serif}
+.s{position:absolute;inset:0;padding:52px 64px 40px 116px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s,transform .35s,visibility 0s .35s}
+.s.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s}
+.s h2{font-size:42px;line-height:1.1;margin:0 0 26px;font-weight:600;letter-spacing:-.01em;max-width:1050px}
+p,li{font-size:23px;line-height:1.45}
+.f{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.f.v{opacity:1;transform:none}
+#regua{position:absolute;left:0;top:0;bottom:0;width:72px;border-right:2px solid var(--linha);background:var(--papel);z-index:5}
+#regua i{position:absolute;right:0;height:2px;background:var(--linha)}
+#regua span{position:absolute;left:10px;font:13px Bahnschrift,sans-serif;color:var(--suave);transform:translateY(-50%)}
+#merc{position:absolute;right:-2px;top:0;width:8px;background:var(--frio);transition:height .6s cubic-bezier(.3,1.2,.5,1)}
+#pe{position:absolute;right:22px;bottom:12px;font-size:14px;color:var(--suave);z-index:6}
+#pe button{font:inherit;color:inherit;background:none;border:1px solid var(--linha);border-radius:4px;padding:2px 10px;margin-left:6px;cursor:pointer}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--frio);outline-offset:2px}
+body.escuro #pe{color:#9fc0cd}
+.capa{background:var(--noite);color:#eaf6fa}
+.capa h1{font-size:104px;line-height:1;margin:70px 0 12px;letter-spacing:-.02em}
+.capa p{max-width:670px;margin:6px 0;color:#bcd8e2}
+.capa .num{position:absolute;right:72px;top:92px;font-size:150px;color:#7fd3f5;letter-spacing:-.03em}
+.capa .num small{font-size:54px;margin-left:8px}
+.capa canvas{position:absolute;left:72px;bottom:0;width:1208px;height:260px}
+.riscos{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:34px;border-top:3px solid var(--tinta)}
+.riscos div{padding:24px 28px 0 0}
+.riscos b{font:600 36px Bahnschrift,sans-serif;display:block;margin-bottom:8px}
+.riscos p{margin:0;font-size:26px;color:var(--suave)}
+.frase{font-size:32px;margin-top:64px;max-width:950px}
+.sol{display:grid;grid-template-columns:430px 1fr;gap:26px 40px;margin:0}
+.sol dt{font:600 31px Bahnschrift,sans-serif;border-top:2px solid var(--linha);padding-top:14px}
+.sol dd{margin:0;font-size:27px;border-top:2px solid var(--linha);padding-top:14px;color:var(--suave)}
+svg text{font-family:"Segoe UI",sans-serif}
+.cod{display:grid;grid-template-columns:852px 1fr;gap:24px;align-items:start}
+pre{margin:0;background:var(--noite);color:#d7e8ee;border-radius:6px;padding:14px 0;font:13.2px/19.6px "Cascadia Mono","Cascadia Code",Consolas,monospace;overflow:hidden}
+pre .l{display:block;padding:0 16px 0 0;white-space:pre;transition:opacity .25s,background .25s}
+pre .l::before{content:attr(data-n);display:inline-block;width:42px;text-align:right;margin-right:14px;color:#5d7f8e}
+pre.foco .l{opacity:.36}
+pre.foco .l.h{opacity:1;background:#143c50}
+.c{color:#8fb3a0}.t{color:#f0c987}.a{color:#7fd3f5;font-weight:600}.k{color:#e7a4b8}
+.onde{font:15px "Cascadia Mono",Consolas,monospace;color:var(--suave);margin:-14px 0 14px}
+.notas{list-style:none;margin:0;padding:0}
+.notas li{font-size:19px;line-height:1.4;padding:12px 0 12px 16px;border-left:4px solid var(--linha);opacity:.4;margin-bottom:12px;transition:.25s}
+.notas li.h{opacity:1;border-color:var(--frio)}
+table{border-collapse:collapse;width:100%;font-size:20px}
+td,th{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+th{font:600 18px Bahnschrift,sans-serif;color:var(--suave)}
+code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em;color:var(--frio)}
+.lab{display:grid;grid-template-columns:1fr 400px;gap:44px}
+.lab button,.hash button{font:600 18px "Segoe UI",sans-serif;padding:10px 16px;border:2px solid var(--tinta);background:var(--papel);color:var(--tinta);border-radius:5px;cursor:pointer;margin:0 8px 8px 0}
+.lab button[aria-pressed=true]{background:var(--tinta);color:#fff}
+#visor{border-radius:8px;padding:26px 30px;color:#fff;background:var(--ok);transition:background .25s}
+#visor .num{font-size:88px;line-height:1}
+#visor b{font:600 34px Bahnschrift,sans-serif;display:block;margin-top:10px}
+#visor span{font-size:19px;min-height:56px;display:block}
+input[type=range]{width:100%;accent-color:var(--frio);height:36px}
+.hash table{font:17px/1.35 "Cascadia Mono",Consolas,monospace}
+.hash td{padding:9px 12px 9px 0}
+.hash td[contenteditable]{background:#fff;border:1px dashed var(--frio);padding-left:8px;cursor:text}
+.hash tr.r td{background:#f8d9de;color:#8a1226}
+#veredito{font:600 27px Bahnschrift,sans-serif;margin:18px 0 12px}
+.placar{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:3px solid var(--tinta);margin-bottom:26px}
+.placar div{padding-top:14px}.placar .num{font-size:66px;line-height:1.1;color:var(--frio);display:block}.placar span{font-size:18px;color:var(--suave)}
+.tl{width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.duas h3{font:600 31px Bahnschrift,sans-serif;margin:0 0 10px;border-top:3px solid var(--tinta);padding-top:12px}
+.duas ul{margin:0;padding-left:22px}.duas li{font-size:26px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{@page{size:1280px 720px;margin:0}html,body{overflow:visible;height:auto;background:#fff}#palco{position:static;transform:none!important;height:auto;overflow:visible;background:none}#regua,#pe{display:none}.s{position:relative;height:720px;width:1280px;opacity:1;visibility:visible;transform:none;break-after:page;background:var(--gelo);padding-left:64px;overflow:hidden}.s.capa{background:var(--noite)}.s:last-of-type{break-after:auto}.f{opacity:1;transform:none}pre.foco .l,.notas li{opacity:1}pre.foco .l.h{background:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="palco">
+<div id="regua"><div id="merc"></div></div>
+
+<section class="s capa" data-escuro>
+  <div class="num"><span id="vivo">-21,0</span><small>°C</small></div>
+  <h1>ThermoFish</h1>
+  <p>Monitor de freezers do Atacarejo do Peixe, em C com a Win32 API</p>
+  <p>Sistemas Operacionais, AED2 · Emanuel Filipy e Matheus Caetano</p>
+  <canvas id="onda" width="1208" height="260"></canvas>
+</section>
+
+
+<section class="s">
+  <h2>O que o sistema faz</h2>
+  <dl class="sol">
+    <dt>Mede</dt><dd>Sensor no freezer, Arduino ou ESP32 por USB Serial. No trabalho, um simulador com 6 cenários.</dd>
+    <dt>Alarma com critério</dt><dd>Tolera 300 s fora da faixa. Na queda de energia ou sem sinal, alarma na hora.</dd>
+    <dt>Registra</dt><dd>Histórico de 4 dias com SHA-256 encadeado: adulterar o meio do arquivo é detectado.</dd>
+    <dt>Confessa a ausência</dt><dd>Ao abrir, avisa se ficou mais de 2 minutos sem monitorar.</dd>
+  </dl>
+</section>
+
+<section class="s">
+  <h2>Três processos, duas threads e nenhuma espera ocupada</h2>
+  <svg viewBox="0 0 1100 500" width="1100" height="500" role="img" aria-label="Simulador ou Arduino, transporte, thread leitora, fila, thread principal, alarme, tela e histórico">
+    <g fill="#f7fbfc" stroke="#0c2733" stroke-width="2">
+      <rect x="0" y="70" width="180" height="76" rx="5"/><rect x="0" y="250" width="180" height="76" rx="5"/>
+      <rect x="280" y="40" width="800" height="300" rx="8" fill="none" stroke-dasharray="7 6"/>
+      <rect x="310" y="150" width="190" height="90" rx="5"/><rect x="570" y="150" width="170" height="90" rx="5"/><rect x="810" y="150" width="240" height="90" rx="5"/>
+      <rect x="560" y="400" width="230" height="80" rx="5" stroke="#c8233a"/><rect x="840" y="400" width="240" height="80" rx="5"/>
+    </g>
+    <g fill="none" stroke="#0f6f9e" stroke-width="3">
+      <path id="p1" d="M180 108 L245 108 L245 195 L310 195"/><path id="p2" d="M180 288 L245 288 L245 195 L310 195"/>
+      <path id="p3" d="M500 195 L570 195"/><path id="p4" d="M740 195 L810 195"/><path id="p5" d="M870 240 L870 310 L675 310 L675 400" stroke="#c8233a"/><path id="p6" d="M980 240 L980 400"/>
+    </g>
+    <g font-size="20" font-weight="600" fill="#0c2733" text-anchor="middle">
+      <text x="90" y="102">sim.exe</text><text x="90" y="282">Arduino/ESP32</text><text x="405" y="188">Thread leitora</text><text x="655" y="188">Fila</text><text x="930" y="188">Thread principal</text><text x="675" y="436">alarm.exe</text><text x="960" y="436">Histórico</text><text x="372" y="70">thermofish.exe</text>
+    </g>
+    <g font-size="15" fill="#4b6875" text-anchor="middle">
+      <text x="90" y="126">Named Pipe</text><text x="90" y="306">porta COM</text><text x="405" y="213">I/O OVERLAPPED</text><text x="655" y="213">CRITICAL_SECTION</text><text x="930" y="213">WaitForMultipleObjects</text><text x="675" y="460">CreateProcess + pipe</text><text x="960" y="460">FlushFileBuffers + SHA-256</text>
+    </g>
+    <g fill="#0f6f9e"><circle r="7"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle><circle r="7"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle><circle r="7"><animateMotion dur="1.2s" begin=".6s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle><circle r="7"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p6"/></animateMotion></circle><circle r="7" fill="#c8233a"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle></g>
+  </svg>
+</section>
+
+
+
+
+<section class="s">
+  <h2>Um único ponto de espera para tudo</h2><p class="onde">src/app.c, consumidor</p>
+  <div class="cod"><pre data-foco="390-390|397-404|405-407"><span class="l" data-n="388">        /* WaitForMultipleObjects: dorme até haver parada, evento da leitora, tecla ou o pulso</span><span class="l" data-n="389">         * periódico do watchdog e da tela. Sem busy-wait. */</span><span class="l" data-n="390">        DWORD r = WaitForMultipleObjects(n, esperas, FALSE, PULSO_MS);</span><span class="l" data-n="391">        if (r == WAIT_OBJECT_0) {</span><span class="l" data-n="392">            break;</span><span class="l" data-n="393">        }</span><span class="l" data-n="394">        if (r == WAIT_FAILED) {</span><span class="l" data-n="395">            return GetLastError();</span><span class="l" data-n="396">        }</span><span class="l" data-n="397">        Evento e;</span><span class="l" data-n="398">        while (monitor_retirar(&amp;a-&gt;monitor, &amp;e)) {</span><span class="l" data-n="399">            tratar_evento(a, &amp;e);</span><span class="l" data-n="400">        }</span><span class="l" data-n="401">        char c;</span><span class="l" data-n="402">        while ((c = ui_tecla(&amp;a-&gt;ui)) != 0) {</span><span class="l" data-n="403">            tratar_tecla(a, c);</span><span class="l" data-n="404">        }</span><span class="l" data-n="405">        ULONGLONG agora = GetTickCount64();</span><span class="l" data-n="406">        pulso(a, agora);</span><span class="l" data-n="407">        desenhar(a, agora);</span><span class="l" data-n="408">        if (a-&gt;o-&gt;duracao_s != 0 &amp;&amp; agora - a-&gt;inicio &gt;= (ULONGLONG)a-&gt;o-&gt;duracao_s * 1000) {</span><span class="l" data-n="409">            break;</span><span class="l" data-n="410">        }</span><span class="l" data-n="411">    }</span></pre>
+  <ul class="notas"><li>Dorme até parada, dado, tecla ou 250 ms. CPU livre.</li><li>Esvazia a fila e o teclado.</li><li>Watchdog e tela a cada volta.</li></ul></div>
+</section>
+
+
+<section class="s">
+  <h2>O alarme é outro processo, e nunca fica órfão</h2><p class="onde">src/alarme_proc.c</p>
+  <div class="cod"><pre data-foco="48-53|36-38|39-43"><span class="l" data-n="35">    /* CreatePipe: canal de mão única pai -&gt; filho, que será o stdin do filho. */</span><span class="l" data-n="36">    if (!CreatePipe(&amp;leitura, &amp;escrita, &amp;sa, 0)) {</span><span class="l" data-n="37">        return GetLastError();</span><span class="l" data-n="38">    }</span><span class="l" data-n="39">    /* SetHandleInformation: se o filho herdasse a escrita, nunca veria o fim do pipe quando</span><span class="l" data-n="40">     * o pai morresse, e ficaria órfão. */</span><span class="l" data-n="41">    if (!SetHandleInformation(escrita, HANDLE_FLAG_INHERIT, 0)) {</span><span class="l" data-n="42">        erro = GetLastError();</span><span class="l" data-n="43">    } else {</span><span class="l" data-n="44">        STARTUPINFOA si = { .cb = sizeof si, .dwFlags = STARTF_USESTDHANDLES, .hStdInput = leitura };</span><span class="l" data-n="45">        PROCESS_INFORMATION pi;</span><span class="l" data-n="46">        /* CreateProcess com CREATE_NEW_CONSOLE: o alarme pisca em janela própria e, por ser</span><span class="l" data-n="47">         * outro processo, uma trava no som nunca para o monitoramento. */</span><span class="l" data-n="48">        if (!CreateProcessA(exe, NULL, NULL, NULL, TRUE, CREATE_NEW_CONSOLE, NULL, NULL, &amp;si, &amp;pi)) {</span><span class="l" data-n="49">            erro = GetLastError();</span><span class="l" data-n="50">        } else {</span><span class="l" data-n="51">            CloseHandle(pi.hThread);</span><span class="l" data-n="52">            a-&gt;processo = pi.hProcess;</span><span class="l" data-n="53">        }</span><span class="l" data-n="54">    }</span><span class="l" data-n="55">    CloseHandle(leitura);</span></pre>
+  <ul class="notas"><li>Cria <code>alarm.exe</code>, outro processo, em janela própria.</li><li>Pipe anônimo: será o stdin do filho.</li><li>O filho não herda a escrita. Se o pai morre, o pipe se rompe e ele sai.</li></ul></div>
+</section>
+
+<section class="s">
+  <h2>Cada registro chega ao disco antes de seguir</h2><p class="onde">src/history.c, gravação</p>
+  <div class="cod"><pre data-foco="246-250|254-254|259-260"><span class="l" data-n="242">    snprintf(limpos, sizeof limpos, "%s", dados);</span><span class="l" data-n="243">    for (char *c = limpos; *c != '\0'; c++) {</span><span class="l" data-n="244">        if (*c == '|' || (unsigned char)*c &lt; ' ') *c = '/';   /* não quebrar o formato */</span><span class="l" data-n="245">    }</span><span class="l" data-n="246">    int n = snprintf(linha, sizeof linha, "%lu|%04d-%02d-%02dT%02d:%02d:%02d|%s|%s|%s", h-&gt;seq + 1,</span><span class="l" data-n="247">                     agora-&gt;wYear, agora-&gt;wMonth, agora-&gt;wDay, agora-&gt;wHour, agora-&gt;wMinute,</span><span class="l" data-n="248">                     agora-&gt;wSecond, evento, limpos, h-&gt;hash);</span><span class="l" data-n="249">    sha256_hex(linha, (size_t)n, hash);</span><span class="l" data-n="250">    n += snprintf(linha + n, sizeof linha - (size_t)n, "|%s\n", hash);</span><span class="l" data-n="251"></span><span class="l" data-n="252">    /* WriteFile com FILE_APPEND_DATA: o kernel sempre escreve no fim do arquivo.</span><span class="l" data-n="253">     * FlushFileBuffers força a ida ao disco: o registro sobrevive a uma queda de energia. */</span><span class="l" data-n="254">    if (!WriteFile(h-&gt;arquivo, linha, (DWORD)n, &amp;escritos, NULL) || !FlushFileBuffers(h-&gt;arquivo)) {</span><span class="l" data-n="255">        DWORD erro = GetLastError();</span><span class="l" data-n="256">        hist_fechar(h);   /* reabre no próximo registro, descartando um eventual fragmento */</span><span class="l" data-n="257">        return erro;</span><span class="l" data-n="258">    }</span><span class="l" data-n="259">    h-&gt;seq++;</span><span class="l" data-n="260">    strcpy(h-&gt;hash, hash);</span><span class="l" data-n="261">    return 0;</span><span class="l" data-n="262">}</span></pre>
+  <ul class="notas"><li>A linha inclui o hash SHA-256 da anterior.</li><li>Escrita no fim e <code>FlushFileBuffers</code>: vai ao disco antes de seguir.</li><li>O hash novo entra na próxima linha.</li></ul></div>
+</section>
+
+
+<section class="s hash">
+  <h2>Tente adulterar o histórico</h2>
+  <table id="cadeia"></table>
+  <div id="veredito" aria-live="polite"></div>
+  <button id="hZero">Restaurar</button><button id="hTudo">Recalcular todos os hashes</button>
+  <p id="hNota" style="font-size:19px;margin:8px 0">Edite um campo tracejado. O SHA-256 é real, calculado neste slide.</p>
+</section>
+
+
+<section class="s">
+  <h2>O que provamos, e o que falta</h2>
+  <div class="placar"><div><span class="num">29/29</span><span>testes automáticos</span></div><div><span class="num">0</span><span>warnings com -Werror</span></div><div><span class="num">0</span><span>processos de alarme órfãos</span></div><div><span class="num">67</span><span>handles, sem vazamento</span></div></div>
+  <div class="duas"><div><h3>Não testado</h3><ul><li>Firmware em placa física</li><li>Porta COM real</li><li>Virada do dia com o programa aberto</li></ul></div>
+  <div><h3>Uso de IA</h3><ul><li>Código e textos gerados com Claude Code (Opus 5.5), a partir dos nossos prompts</li><li>Prompts e verificações em docs/</li></ul></div></div>
+</section>
+
+
+
+
+
+<section class="s capa" data-escuro>
+  <h1 style="font-size:76px;margin-top:150px;max-width:900px">O freezer avisa. E o sistema prova o que aconteceu.</h1>
+  <p style="margin-top:30px">github.com/manulas123/thermo_fish</p>
+  <p>Obrigado!</p>
+</section>
+
+<div id="pe"><span id="cont"></span><button id="ant" aria-label="Voltar">←</button><button id="prox" aria-label="Avançar">→</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const slides=$$('.s'), palco=$('#palco');
+let i=0,passo=0;
+function escala(){const e=Math.min(innerWidth/1280,innerHeight/720);palco.style.transform=`scale(${e}) translate(-50%,-50%)`}
+addEventListener('resize',escala);escala();
+// régua: de -18 (início) a -24 (fim)
+for(let t=-18;t>=-24;t-=.5){const y=(-18-t)/6*680+20,m=document.createElement('i');m.style.cssText=`top:${y}px;width:${t%1?10:20}px`;$('#regua').append(m);if(t%1===0){const s=document.createElement('span');s.textContent=t;s.style.top=y+'px';$('#regua').append(s)}}
+// realce de código
+const apis=/\b(ReadFile|WriteFile|CreateFileA|WaitForMultipleObjects|WaitForSingleObject|CancelIoEx|GetOverlappedResult|GetLastError|EnterCriticalSection|LeaveCriticalSection|SetEvent|CreatePipe|SetHandleInformation|CreateProcessA|CloseHandle|FlushFileBuffers|GetTickCount64)\b/g;
+$$('pre').forEach(p=>{let com=false;$$('.l',p).forEach(l=>{
+  const h=l.innerHTML, ini=h.indexOf('/*'), fim=h.indexOf('*/');
+  const cor=x=>x.replace(/"[^"]*"|\b(static|const|DWORD|HANDLE|bool|char|int|void|if|else|while|for|return|break|unsigned|long|size_t)\b/g,m=>m[0]==='"'?`<span class=t>${m}</span>`:`<span class=k>${m}</span>`).replace(apis,'<span class=a>$1</span>');
+  if(com){l.innerHTML=`<span class=c>${h}</span>`;if(fim>=0)com=false}
+  else if(ini>=0){l.innerHTML=cor(h.slice(0,ini))+`<span class=c>${h.slice(ini)}</span>`;com=fim<0}
+  else l.innerHTML=cor(h)})});
+const focos=s=>{const p=s.querySelector('pre[data-foco]');return p?p.dataset.foco.split('|').map(x=>x.split('-').map(Number)):[]};
+const frs=s=>$$('.f',s);
+const total=s=>focos(s).length+frs(s).length;
+function pintar(){slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  const s=slides[i],f=focos(s),p=s.querySelector('pre[data-foco]');
+  document.body.classList.toggle('escuro',s.hasAttribute('data-escuro'));
+  if(p){const k=Math.min(passo,f.length)-1;p.classList.toggle('foco',k>=0);
+    $$('.l',p).forEach(l=>l.classList.toggle('h',k>=0&&+l.dataset.n>=f[k][0]&&+l.dataset.n<=f[k][1]));
+    $$('.notas li',s).forEach((l,j)=>l.classList.toggle('h',j===k))}
+  frs(s).forEach((e,j)=>e.classList.toggle('v',j<passo-f.length));
+  $('#merc').style.height=20+i/(slides.length-1)*680+'px';
+  $('#cont').textContent=`${i+1} / ${slides.length}`;
+  history.replaceState(null,'','#'+(i+1))}
+function av(){if(passo<total(slides[i]))passo++;else if(i<slides.length-1){i++;passo=0}pintar()}
+function vo(){if(passo>0)passo--;else if(i>0){i--;passo=total(slides[i])}pintar()}
+$('#prox').onclick=e=>{av();e.currentTarget.blur()};$('#ant').onclick=e=>{vo();e.currentTarget.blur()};
+addEventListener('keydown',e=>{const a=document.activeElement;
+  if(a&&(a.isContentEditable||a.tagName==='INPUT')){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();a.blur()}return}
+  if(a&&a.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();av()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();vo()}
+  else if(e.key==='Home'){i=passo=0;pintar()}else if(e.key==='End'){i=slides.length-1;passo=0;pintar()}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+const n0=parseInt(location.hash.slice(1));if(n0>=1&&n0<=slides.length)i=n0-1;
+// capa: leitura viva
+const cx=$('#onda').getContext('2d'),pts=[];let fase=0;
+function onda(){fase+=.06;const v=-21+Math.sin(fase)*.9+Math.sin(fase*3.1)*.12;pts.push(v);if(pts.length>152)pts.shift();
+  $('#vivo').textContent=v.toFixed(1).replace('.',',');
+  cx.clearRect(0,0,1208,260);const y=t=>(-17-t)/8*250;
+  cx.fillStyle='#10394b';cx.fillRect(0,y(-18),1208,y(-24)-y(-18));cx.strokeStyle='#7fd3f5';cx.lineWidth=3;cx.beginPath();
+  pts.forEach((p,k)=>k?cx.lineTo(k*8,y(p)):cx.moveTo(0,y(p)));cx.stroke()}
+for(let k=0;k<150;k++)onda();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(i===0)onda()},120);
+// SHA-256
+function sha(txt){const K=[],H=[];let n=2;const fr=x=>(x-Math.floor(x))*4294967296|0;
+  while(K.length<64){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}
+  const b=[...new TextEncoder().encode(txt)],bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let s=56;s>=0;s-=8)b.push(s>=32?0:bits>>>s&255);
+  const r=(x,k)=>x>>>k|x<<32-k;
+  for(let o=0;o<b.length;o+=64){const w=[];for(let t=0;t<64;t++)w[t]=t<16?b[o+4*t]<<24|b[o+4*t+1]<<16|b[o+4*t+2]<<8|b[o+4*t+3]:(w[t-16]+(r(w[t-15],7)^r(w[t-15],18)^w[t-15]>>>3)+w[t-7]+(r(w[t-2],17)^r(w[t-2],19)^w[t-2]>>>10))|0;
+    let[a,c,d,e,f,g,h,k]=H;for(let t=0;t<64;t++){const x=(k+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&h))+K[t]+w[t])|0,y=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;k=h;h=g;g=f;f=e+x|0;e=d;d=c;c=a;a=x+y|0}
+    [a,c,d,e,f,g,h,k].forEach((v,q)=>H[q]=H[q]+v|0)}
+  return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+const base=[['INICIO','faixa=-24 a -18'],['AMOSTRA','temp=-21.00;fora=0'],['MUDANCA_ESTADO','de=NORMAL;para=ALARME;temp=-15.00'],['ENERGIA','perdida'],['FIM','codigo=0']];
+let reg=[];
+function corpo(k,ant){return `${k+1}|2026-12-02T10:0${k}:00|${reg[k].ev}|${reg[k].d}|${ant}`}
+function recalcular(){let a='0'.repeat(64);reg.forEach((x,k)=>{x.ant=a;x.h=sha(corpo(k,a));a=x.h})}
+function verificar(){let a='0'.repeat(64),ruim=-1;reg.forEach((x,k)=>{if(ruim<0&&(sha(corpo(k,x.ant))!==x.h||x.ant!==a))ruim=k;a=x.h});
+  $$('#cadeia tr').slice(1).forEach((tr,k)=>tr.classList.toggle('r',k===ruim));
+  $('#veredito').textContent=ruim<0?'Integridade: OK':`ADULTERADO na linha ${ruim+1}: hash da linha não confere`;$('#veredito').style.color=ruim<0?'#1b7f5a':'#c8233a'}
+function montar(){const t=$('#cadeia');t.innerHTML='<tr><th>seq</th><th>evento</th><th>dados</th><th>hash anterior</th><th>hash da linha</th></tr>';
+  reg.forEach((x,k)=>{const tr=t.insertRow();[k+1,x.ev,x.d,x.ant.slice(0,12)+'…',x.h.slice(0,12)+'…'].forEach((v,j)=>{const c=tr.insertCell();c.textContent=v;
+    if(j===2){c.contentEditable='true';c.spellcheck=false;c.oninput=()=>{x.d=c.textContent;verificar()}}})});verificar()}
+function zerar(){reg=base.map(([ev,d])=>({ev,d}));recalcular();montar();$('#hNota').textContent='Edite um campo tracejado. O SHA-256 é real, calculado neste slide.'}
+$('#hZero').onclick=zerar;$('#hTudo').onclick=()=>{recalcular();montar();$('#hNota').textContent='Este é o limite: sem chave secreta, quem recalcula tudo passa. HMAC resolveria.'};zerar();
+pintar();
+</script>
+</body>
+</html>
