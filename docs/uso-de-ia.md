@@ -30,6 +30,13 @@ Problemas encontrados e corrigidos no caminho (exemplos):
 | 5 | Compilação quebrada por edição via script | corrigida antes de avançar |
 | 8 | Problemas achados na auditoria | [auditoria.md](auditoria.md) |
 
+## Divisão informada pela dupla
+
+- Emanuel Filipy: ideia, etapas 0 a 5 com ferramentas de IA, slides e publicação no GitHub.
+- Matheus Caetano: etapas 6 a 8, testes e correção de erros, relatório e README.
+
+Os slides e o relatório também foram redigidos pela IA, a pedido da dupla (Prompt 4).
+
 ## O que a dupla revisou e corrigiu
 
 (preencher pela dupla, junto com os campos "Revisão da dupla" de [prompts.md](prompts.md))

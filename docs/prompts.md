@@ -6,7 +6,7 @@ e o que a dupla revisou e corrigiu.
 
 ---
 
-## Prompt 0 — Estrutura inicial, regras e build | 01/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
+## Prompt 0 — Estrutura inicial, regras e build | 01/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:**
 
@@ -59,10 +59,13 @@ e o que a dupla revisou e corrigiu.
 
 > Correção factual: o prompt pedia o rótulo "Fable 5.2", mas a sessão rodou no modelo Opus 5.5
 > (`claude-opus-5-5`); o título acima foi corrigido em 02/12/2026.
+>
+> Responsável: o prompt original indicava Matheus; em 02/12/2026 a dupla informou que as etapas 0 a 5
+> são do Emanuel, e o título foi atualizado.
 
 ---
 
-## Prompt 1 — Git e publicação no GitHub | 01/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Prompt 1 — Git e publicação no GitHub | 01/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:**
 
@@ -87,7 +90,7 @@ e o que a dupla revisou e corrigiu.
 
 ---
 
-## Prompt 2 — Pasta oficial e execução autônoma das etapas 1 a 6 | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Prompt 2 — Pasta oficial e execução autônoma das etapas 1 a 6 | 02/12/2026 | Emanuel Filipy (etapas 1 a 5) e Matheus Caetano (etapa 6) | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:**
 
@@ -133,7 +136,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 1 — Protocolo e firmware | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 1 — Protocolo e firmware | 02/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 1" de [plano.md](plano.md).
 
@@ -151,7 +154,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 2 — Transporte e simulador | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 2 — Transporte e simulador | 02/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 2" de [plano.md](plano.md).
 
@@ -170,7 +173,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 3 — Núcleo do aplicativo | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 3 — Núcleo do aplicativo | 02/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 3" de [plano.md](plano.md).
 
@@ -189,7 +192,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 4 — Alertas, processo de alarme e interface | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 4 — Alertas, processo de alarme e interface | 02/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 4" de [plano.md](plano.md).
 
@@ -210,7 +213,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 5 — Histórico de 4 dias com integridade | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 5 — Histórico de 4 dias com integridade | 02/12/2026 | Emanuel Filipy | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 5" de [plano.md](plano.md).
 
@@ -231,7 +234,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Etapa 6 — Testes e demo | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 6 — Testes e demo | 02/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 2 acima, com o texto da seção "Etapa 6" de [plano.md](plano.md).
 
@@ -250,7 +253,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 
 ---
 
-## Prompt 3 — Etapas 7 e 8 | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Prompt 3 — Etapas 7 e 8 | 02/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:**
 
@@ -268,7 +271,7 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 > - Na Etapa 8, use também a lista "Não testado" que você me passou e confirme que a seção de Limitações
 >   do README está completa.
 
-## Etapa 7 — Documentação | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 7 — Documentação | 02/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 3 acima, com o texto da seção "Etapa 7" de [plano.md](plano.md).
 
@@ -283,7 +286,7 @@ limite do hash em `alertas.md`.
 
 **Revisão da dupla:** (preencher pela dupla)
 
-## Etapa 8 — Auditoria final | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+## Etapa 8 — Auditoria final | 02/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:** Prompt 3 acima, com o texto da seção "Etapa 8" de [plano.md](plano.md).
 
@@ -303,5 +306,31 @@ limite do hash em `alertas.md`.
 - Clone novo do GitHub, seguindo o README: `build.bat` e `mingw32-make` sem warnings, 29 de 29
   testes nos dois, simulador + aplicativo e `--verify` OK, nenhum link quebrado no README. Feito nesta mesma
   máquina, com gcc e make já instalados; a instalação do MSYS2 do zero não foi repetida.
+
+**Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Prompt 4 — Slides, relatório e divisão da dupla | 02/12/2026 | Emanuel Filipy (slides) e Matheus Caetano (relatório) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:**
+
+> Emanuel Filipy: Ideia do projeto; programou utilizando ferrementas de IA as etapas 0 a 5; produziu os
+> slides; publicou no git hub. Matheus Caetano: programou e rodou as etapas 6 a 8; Testou e Corrigiu erros;
+> fez o relatório e o README.
+>
+> agora produza os slides de apresentação, mostre os trechos de codigo mais importantes, faça um slide
+> dinamico e bem elaborado. produza o relatorio que irei transcrever para manuscrito depois. publique no
+> git hub na pasta thermofish
+
+**Resultado:** `apresentacao/slides.html` (19 slides interativos), `apresentacao/slides.pdf`,
+`docs/relatorio.md` e divisão preenchida.
+
+**Verificação automática:**
+
+- Trechos de código extraídos dos arquivos de `src/` por script, com os números de linha reais.
+- Slides renderizados no Edge: na 1ª versão o destaque de linhas usava sempre o primeiro código e dois
+  trechos passavam da altura; corrigido, e a checagem de transbordamento ficou vazia.
+- SHA-256 do slide conferido com os vetores oficiais ("abc" e vazio); adulteração apontada na linha certa.
 
 **Revisão da dupla:** (preencher pela dupla)

@@ -120,12 +120,17 @@ src/       aplicativo e alarm.exe      include/   headers
 sim/       simulador                   firmware/  Arduino/ESP32
 tests/     testes e cliente mínimo     demo/      demonstração
 docs/      documentação e prompts      logs/      histórico (fora do git)
+apresentacao/  slides (HTML e PDF)
 ```
 
 ## Divisão de tarefas
 
-- **Emanuel Filipy:** (preencher pela dupla)
-- **Matheus Caetano:** (preencher pela dupla)
+- **Emanuel Filipy:** ideia do projeto; programou, com ferramentas de IA, as etapas 0 a 5; produziu os
+  slides; publicou no GitHub.
+- **Matheus Caetano:** programou e rodou as etapas 6 a 8; testou e corrigiu erros; fez o relatório e o
+  README.
+
+O código e os textos foram gerados com Claude Code: veja [uso de IA](docs/uso-de-ia.md).
 
 ## Limitações
 
@@ -150,6 +155,12 @@ docs/      documentação e prompts      logs/      histórico (fora do git)
 - Se a queda de energia desligar também o computador, o alarme do PC para. O firmware aciona o buzzer
   local, e o PC registra a lacuna ao voltar. Use nobreak ou notebook.
 - O intervalo sem leitura enquanto o aplicativo está fechado não pode ser reconstruído.
+
+## Apresentação e relatório
+
+- [apresentacao/slides.html](apresentacao/slides.html): baixe e abra no navegador. Setas avançam, F é tela
+  cheia. [Versão em PDF](apresentacao/slides.pdf), sem interação.
+- [docs/relatorio.md](docs/relatorio.md)
 
 ## Uso de IA
 
