@@ -6,7 +6,7 @@ e o que a dupla revisou e corrigiu.
 
 ---
 
-## Prompt 0 — Estrutura inicial, regras e build | 01/12/2026 | Matheus Caetano | ferramenta: Claude Code (Fable 5.2)
+## Prompt 0 — Estrutura inicial, regras e build | 01/12/2026 | Matheus Caetano | ferramenta: Claude Code (Opus 5.5)
 
 **Prompt:**
 
@@ -56,3 +56,77 @@ e o que a dupla revisou e corrigiu.
 **O que revisamos e corrigimos:**
 
 - _(a preencher pela dupla)_
+
+> Correção factual: o prompt pedia o rótulo "Fable 5.2", mas a sessão rodou no modelo Opus 5.5
+> (`claude-opus-5-5`); o título acima foi corrigido em 02/12/2026.
+
+---
+
+## Prompt 1 — Git e publicação no GitHub | 01/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:**
+
+> O repositório remoto é https://github.com/manulas123/thermo_fish (vazio). Na pasta do projeto:
+> confirme que o git está inicializado e com o commit inicial, renomeie a branch para main,
+> adicione o remote origin com essa URL e faça git push -u origin main. Se o push pedir login, me
+> diga o que fazer. Depois atualize o README.md e o CLAUDE.md com o link do repositório e faça
+> commit e push dessa mudança.
+
+**Resultado:** repositório publicado na branch `main`; link adicionado ao README.md e ao CLAUDE.md.
+
+**Verificação automática:**
+
+- `git` não existia na máquina: instalado o Git for Windows 2.56.1 (`winget install Git.Git`).
+- Pasta ainda não era repositório: `git init -b main` e commit inicial `ad05bb2`.
+- 1º push falhou (sem login interativo); refeito no terminal, com login feito pelo usuário no navegador.
+- 2º push recusado (`fetch first`): o remoto não estava vazio, tinha um "Initial commit" (`fb377c3`)
+  com README de 2 linhas. Resolvido com `git merge --allow-unrelated-histories -X ours` (`fad8a11`),
+  sem forçar o push. 3º push aceito.
+
+**Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Prompt 2 — Pasta oficial e execução autônoma das etapas 1 a 6 | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:**
+
+> Esta pasta (Documentos\Thermofish) passa a ser a pasta oficial do projeto. Ela contém apenas o
+> arquivo plano.md.
+>
+> PARTE 1 — Preparar:
+> 1. Traga o repositório https://github.com/manulas123/thermo_fish para esta pasta (como ela não
+>    está vazia, use: git init, git remote add origin, git fetch, git checkout main). Use a mesma
+>    identidade git de antes (Emanuel Filipy).
+> 2. Mova plano.md para docs/plano.md.
+> 3. Confirme que compila (build.bat ou mingw32-make).
+> 4. Adicione ao CLAUDE.md: o histórico de 4 dias com hash SHA-256 encadeado É requisito (Etapa 5 do plano).
+> 5. Registre em docs/prompts.md o passo anterior de git/push (instalação do Git, merge com o
+>    "Initial commit" do GitHub) e esta preparação.
+> 6. Commit "organiza projeto e plano de execução" e push.
+>
+> PARTE 2 — Executar as etapas 1 a 6 do docs/plano.md de forma AUTÔNOMA, uma após a outra, sem me
+> fazer perguntas. Temos prazo curto.
+> - Em decisões de projeto, escolha a opção mais simples e robusta e registre em docs/decisoes.md
+>   (etapa, decisão, motivo).
+> - Ao fim de cada etapa: compile com -Wall -Wextra -Werror, rode os testes e corrija até passar.
+>   Não avance com build quebrado.
+> - Ao fim de cada etapa: git commit ("etapa N: ...") e git push.
+> - Em docs/prompts.md, para cada etapa: o prompt usado, "Verificação automática" (comandos realmente
+>   executados, resultados, problemas e correções — só fatos) e "Revisão da dupla: (preencher pela
+>   dupla)". Registre o modelo que você realmente é.
+> - Só pare se faltar ferramenta que você não consiga instalar ou houver bloqueio total; explique em 3 linhas.
+>
+> No fim: resumo curto, comandos para eu testar a demo e quantos testes passaram.
+
+**Resultado (Parte 1):** repositório ligado a esta pasta, plano em `docs/plano.md`, requisito do hash
+no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer clone).
+
+**Verificação automática (Parte 1):**
+
+- A pasta já continha cópias dos arquivos do projeto, então `git checkout main` recusaria sobrescrever
+  arquivos não rastreados. Usado `git reset --mixed origin/main`, que não altera arquivos;
+  `git status` mostrou só `plano.md` como novo, isto é, cópias idênticas ao remoto.
+- `mingw32-make` e `.\build.bat run`: compilaram sem warnings e imprimiram a mensagem esperada.
+
+**Revisão da dupla:** (preencher pela dupla)

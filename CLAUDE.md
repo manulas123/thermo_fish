@@ -13,7 +13,8 @@ Instruções permanentes para o assistente (Claude Code) neste repositório.
   da peixaria *Atacarejo do Peixe*.
   - Faixa ideal: **-24 °C a -18 °C**.
   - Mostra a temperatura atual; dispara alarme se sair da faixa ou se houver queda de energia.
-  - Guarda o histórico dos **últimos 4 dias**.
+  - Guarda o histórico dos **últimos 4 dias**. O histórico de 4 dias com **hash SHA-256 encadeado
+    É requisito** (Etapa 5 de `docs/plano.md`).
   - Dispositivo: Arduino/ESP32 ligado por **USB Serial**. O hardware é **simulado** (não temos
     a placa), mas o firmware real também é entregue em `firmware/`.
 
@@ -64,7 +65,7 @@ Instruções permanentes para o assistente (Claude Code) neste repositório.
 A cada prompt, acrescentar uma entrada em `docs/prompts.md` no formato:
 
 ```
-## Prompt N — título | data | responsável | ferramenta: Claude Code (Fable 5.2)
+## Prompt N — título | data | responsável | ferramenta: Claude Code (<modelo realmente usado>)
 **Prompt:** ...
 **Resultado:** ...
 **O que revisamos e corrigimos:** ...
