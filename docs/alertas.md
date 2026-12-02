@@ -1,0 +1,30 @@
+# Alertas
+
+```
+            fora da faixa                fora por mais que a tolerancia
+ +--------+ -------------> +---------+ -------------------------> +--------+
+ | NORMAL |                | ATENCAO |                            | ALARME |
+ +--------+ <------------- +---------+                            +--------+
+     ^       0,5 C dentro da faixa                                     |
+     +-----------------------------------------------------------------+
+                          0,5 C dentro da faixa
+
+ De qualquer estado, na hora e sem tolerancia:
+   PWR,LOST ou energia=0     -> QUEDA_ENERGIA
+   5 s sem DATA (watchdog)   -> SEM_SINAL
+ Quando a causa some, volta ao estado termico do momento.
+```
+
+- Faixa padrão: -24 a -18 °C, limites incluídos. Tolerância padrão: 300 s (`--tolerancia`).
+- **Histerese:** só volta a NORMAL entre min + 0,5 e max - 0,5. Entre isso e o limite, mantém o estado.
+- A contagem da tolerância começa ao entrar em ATENCAO e só zera ao voltar a NORMAL.
+- **Prioridade:** QUEDA_ENERGIA > SEM_SINAL > estado térmico.
+- Soam: ALARME, QUEDA_ENERGIA e SEM_SINAL. A tecla A silencia até o estado mudar.
+
+## Processo de alarme
+
+`thermofish.exe` cria `alarm.exe` (`CreateProcess`) com o stdin ligado a um pipe anônimo (`CreatePipe`) e
+envia `START,<motivo>`, `STOP` e `QUIT`. Não há órfão possível em dois casos: saída normal (QUIT, 2 s de
+espera, `TerminateProcess` como último recurso) e morte do pai (o pipe se rompe e o filho sai sozinho).
+Se a janela do alarme for fechada com o alarme ativo, o pai cria outra. O dispositivo também recebe
+`ALARM,ON` / `ALARM,OFF`.

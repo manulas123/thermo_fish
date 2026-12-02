@@ -186,3 +186,24 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - Ctrl+C enviado com `GenerateConsoleCtrlEvent`: .
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 4 — Alertas, processo de alarme e interface | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 4" de [plano.md](plano.md).
+
+**Resultado:** `alerta.c`, `alarme_proc.c`, `alarm.c`, `ui.c`, `app.c`, `tempo.c`, `texto.c`, `docs/alertas.md`.
+
+**Verificação automática:**
+
+- Build sem warnings. Cenários com `sim --speed 10` + `thermofish --sim`:
+  - porta-aberta (tolerância 10 s): NORMAL → ATENCAO → NORMAL, nenhum `ALARM,ON`.
+    Um teste anterior, de 10 s, era curto demais para ver a volta a NORMAL e foi refeito com 15 s.
+  - falha-compressor (tolerância 8 s): NORMAL → ATENCAO → ALARME, `ALARM,ON` recebido pelo simulador.
+  - queda-energia: QUEDA_ENERGIA e volta a NORMAL. queda-total: SEM_SINAL.
+- Tela capturada de um console real; teclas A, F e Q enviadas por utilitário descartável e conferidas.
+- `thermofish.exe` morto à força com alarme ativo: `alarm.exe` 1 antes, 0 depois (sem órfão).
+- O som do `Beep` não foi ouvido: a verificação foi automática.
+
+**Revisão da dupla:** (preencher pela dupla)

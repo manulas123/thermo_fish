@@ -18,3 +18,10 @@
 | 3 | Fila cheia descarta o evento mais antigo e conta | O estado mais novo é o que importa; `DATA` repete a informação de energia. |
 | 3 | Opção `--duracao <s>` no app | Encerramento limpo em testes e demo. |
 | 3 | Faixa exige `max - min >= 2` | Com histerese de 0,5 °C de cada lado, faixa menor não voltaria a NORMAL. |
+| 4 | Contagem da tolerância só zera ao voltar a NORMAL (com histerese) | Oscilar no limite não pode adiar o alarme para sempre. |
+| 4 | Prioridade QUEDA_ENERGIA > SEM_SINAL > térmico | A queda explica a causa mais provável da perda de sinal seguinte. |
+| 4 | `alarm.exe` em console próprio | Pisca sem estragar a tela principal; som travado não para o monitor. |
+| 4 | Mudança de estado cancela o silêncio | Um problema novo precisa soar. |
+| 4 | QuickEdit desligado no console | Selecionar texto com o mouse congelaria o monitoramento. |
+| 4 | Com saída redirecionada, o app imprime só as mudanças | Permite testes automáticos. |
+| 4 | Teclas H, R e V entram na etapa 5 | Dependem do histórico. |
