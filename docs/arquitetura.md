@@ -13,7 +13,7 @@
                                 ▼
                     ┌──────────────────────────┐
     teclado ───────►│ THREAD PRINCIPAL         │  WaitForMultipleObjects
-    Ctrl+C (evento)►│ main.c                   │  (parada, novidade, teclado; pulso 250 ms)
+    Ctrl+C (evento)►│ app.c                    │  (parada, novidade, teclado; pulso 250 ms)
                     └──────────────────────────┘
 ```
 

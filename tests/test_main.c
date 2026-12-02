@@ -24,6 +24,8 @@ void teste_executar(const char *nome, void (*f)(void))
 
 int main(void)
 {
+    testes_protocolo();
+    testes_alerta();
     testes_sha256();
     testes_historico();
     printf("\n%d testes: %d passaram, %d falharam\n", passaram + falharam, passaram, falharam);

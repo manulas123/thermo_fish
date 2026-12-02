@@ -34,3 +34,6 @@
 | 5 | Códigos de saída de `--verify`: 0 íntegro, 3 adulterado, 1 erro | Permite automatizar. |
 | 5 | `--logs PASTA` | Testes e demo não misturam dados com o histórico real. |
 | 5 | Limitação aceita: a cadeia não usa chave | Detecta edição, remoção e troca de linhas no meio do arquivo. Não detecta apagar as últimas linhas, apagar um arquivo inteiro ou recalcular todos os hashes. |
+| 6 | Runner próprio (`tests/teste.h`), um executável | Sem dependências externas. |
+| 6 | Testes de histórico em pasta temporária e com datas falsas passadas por parâmetro | Não mexem no relógio do Windows nem nos logs reais. |
+| 6 | Demo usa `--duracao` e `logs\demo` | Encerra sozinha, sem matar processos, e não mistura com o histórico real. |

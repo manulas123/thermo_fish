@@ -228,3 +228,22 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - Segunda instância na mesma pasta: recusada com o erro 32 do Windows.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 6 — Testes e demo | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 6" de [plano.md](plano.md).
+
+**Resultado:** testes de protocolo e máquina de estados, `demo/demo.bat`, `docs/testes.md`.
+
+**Verificação automática:**
+
+- `mingw32-make test`: 27 testes, 27 passaram, sem warnings.
+- `demo\demo.bat`: 92 s; os cinco cenários deram os estados esperados (conferidos no log) e o
+  `--verify` final deu íntegro, 24 linhas.
+- Lacuna real: app reaberto 181 s depois mostrou o alerta e gravou LACUNA.
+- Ctrl+C com alarme ativo: código 0, FIM gravado, nenhum `alarm.exe` restante.
+- O que não foi testado está listado em [testes.md](testes.md).
+
+**Revisão da dupla:** (preencher pela dupla)
