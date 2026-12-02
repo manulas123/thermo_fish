@@ -25,3 +25,12 @@
 | 4 | QuickEdit desligado no console | Selecionar texto com o mouse congelaria o monitoramento. |
 | 4 | Com saída redirecionada, o app imprime só as mudanças | Permite testes automáticos. |
 | 4 | Teclas H, R e V entram na etapa 5 | Dependem do histórico. |
+| 5 | Arquivos e horários em hora local (GetSystemTime + fuso) | O dia do arquivo é o dia da peixaria. |
+| 5 | Apaga arquivos com idade maior que 4 dias; a listagem mostra hoje e os 3 dias anteriores | Cumpre o plano ao pé da letra e nunca apaga dados com menos de 96 h. |
+| 5 | Segunda instância na mesma pasta é recusada | Dois gravadores embaralhariam a cadeia de hash. |
+| 5 | Fragmento de linha (queda no meio da gravação) é descartado na abertura, com registro ERRO | Uma queda de energia não pode parecer adulteração para sempre. |
+| 5 | Falha de disco avisa na tela, mas o monitoramento e o alarme continuam | A segurança dos produtos vem antes do log. |
+| 5 | Tempo fora da faixa conta no máximo 120 s entre registros | Buraco sem leitura não é tempo medido. |
+| 5 | Códigos de saída de `--verify`: 0 íntegro, 3 adulterado, 1 erro | Permite automatizar. |
+| 5 | `--logs PASTA` | Testes e demo não misturam dados com o histórico real. |
+| 5 | Limitação aceita: a cadeia não usa chave | Detecta edição, remoção e troca de linhas no meio do arquivo. Não detecta apagar as últimas linhas, apagar um arquivo inteiro ou recalcular todos os hashes. |

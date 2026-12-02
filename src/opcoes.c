@@ -28,11 +28,23 @@ static bool inteiro(const char *s, int menor, int *v)
 
 bool opcoes_ler(int argc, char **argv, Opcoes *o, const char **motivo)
 {
-    *o = (Opcoes){ .min = -24.0, .max = -18.0, .tolerancia_s = 300 };
+    *o = (Opcoes){ .min = -24.0, .max = -18.0, .tolerancia_s = 300, .logs = "logs" };
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--sim") == 0) {
             o->sim = true;
+            continue;
+        }
+        if (strcmp(argv[i], "--history") == 0) {
+            o->modo = MODO_HISTORICO;
+            continue;
+        }
+        if (strcmp(argv[i], "--verify") == 0) {
+            o->modo = MODO_VERIFICAR;
+            continue;
+        }
+        if (strcmp(argv[i], "--report") == 0) {
+            o->modo = MODO_RELATORIO;
             continue;
         }
         const char *valor = i + 1 < argc ? argv[i + 1] : NULL;
@@ -40,6 +52,8 @@ bool opcoes_ler(int argc, char **argv, Opcoes *o, const char **motivo)
         *motivo = argv[i];
         if (strcmp(argv[i], "--port") == 0) {
             o->porta = valor;
+        } else if (strcmp(argv[i], "--logs") == 0) {
+            o->logs = valor;
         } else if (strcmp(argv[i], "--min") == 0) {
             ok = ok && numero(valor, &o->min);
         } else if (strcmp(argv[i], "--max") == 0) {
@@ -53,6 +67,9 @@ bool opcoes_ler(int argc, char **argv, Opcoes *o, const char **motivo)
         }
         if (!ok) return false;
         i++;
+    }
+    if (o->modo != MODO_MONITORAR) {
+        return true;
     }
     if (o->sim == (o->porta != NULL)) {
         *motivo = "escolha --sim ou --port COMx";

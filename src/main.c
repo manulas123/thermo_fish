@@ -4,6 +4,8 @@
 #include "app.h"
 #include "erro.h"
 #include "opcoes.h"
+#include "relatorio.h"
+#include "tempo.h"
 
 static HANDLE ev_parar;
 static HANDLE ev_terminou;
@@ -19,6 +21,32 @@ static BOOL WINAPI ao_ctrl(DWORD tipo)
     return TRUE;
 }
 
+/* Modos --history, --verify e --report: só consultam o histórico. */
+static int consultar(const Opcoes *o)
+{
+    char buf[4096];
+    Texto t;
+    bool integro = true;
+    SYSTEMTIME agora = tempo_agora();
+    DWORD erro;
+
+    texto_iniciar(&t, buf, sizeof buf);
+    if (o->modo == MODO_HISTORICO) {
+        erro = rel_historico(o->logs, &agora, &t);
+    } else if (o->modo == MODO_VERIFICAR) {
+        erro = rel_verificacao(o->logs, &t, &integro);
+    } else {
+        erro = rel_gerar(o->logs, &agora);
+        texto_f(&t, "Relatório gravado em %s\\relatorio.txt\n", o->logs);
+    }
+    if (erro != 0) {
+        erro_mostrar("consulta ao histórico", erro);
+        return 1;
+    }
+    printf("%s", buf);
+    return integro ? 0 : 3;
+}
+
 int main(int argc, char **argv)
 {
     Opcoes o;
@@ -31,8 +59,12 @@ int main(int argc, char **argv)
     if (!opcoes_ler(argc, argv, &o, &motivo)) {
         printf("Argumento inválido: %s\n"
                "Uso: thermofish.exe --sim | --port COMx [--min -24] [--max -18]\n"
-               "                    [--tolerancia SEGUNDOS] [--duracao SEGUNDOS]\n", motivo);
+               "                    [--tolerancia SEGUNDOS] [--duracao SEGUNDOS] [--logs PASTA]\n"
+               "     thermofish.exe --history | --verify | --report [--logs PASTA]\n", motivo);
         return 2;
+    }
+    if (o.modo != MODO_MONITORAR) {
+        return consultar(&o);
     }
     /* CreateEvent (reset manual): uma vez sinalizado, todas as esperas o enxergam. */
     ev_parar = CreateEventA(NULL, TRUE, FALSE, NULL);

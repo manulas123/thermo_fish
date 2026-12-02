@@ -207,3 +207,24 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - O som do `Beep` não foi ouvido: a verificação foi automática.
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Etapa 5 — Histórico de 4 dias com integridade | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 2 acima, com o texto da seção "Etapa 5" de [plano.md](plano.md).
+
+**Resultado:** `history.c`, `sha256.c`, `relatorio.c`, teclas H/R/V, `--history`, `--verify`, `--report`,
+`--logs` e testes de SHA-256 e histórico.
+
+**Verificação automática:**
+
+- Durante a integração a compilação quebrou (barras invertidas perdidas em uma edição por script em
+  `main.c` e um `endif` sobrando no Makefile); corrigido antes de prosseguir.
+- `mingw32-make test` e `.\build.bat test`: 12 testes, 12 passaram, sem warnings.
+- O teste de adulteração altera cada byte do log, um por vez: todos detectados.
+- Execução real: teclas H, V e R conferidas na tela; `--verify` deu "OK (10 linhas)", código 0.
+- Cópia do log real com uma temperatura alterada: "ADULTERADO ... linha 2", código 3.
+- Segunda instância na mesma pasta: recusada com o erro 32 do Windows.
+
+**Revisão da dupla:** (preencher pela dupla)

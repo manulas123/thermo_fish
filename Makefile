@@ -14,12 +14,8 @@ CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -Iinclude -D_WIN32_WINNT
 # Modulos com main() proprio ficam fora da parte comum.
 PROGRAMAS := src/main.c src/alarm.c
 COMUM     := $(patsubst %.c,build/obj/%.o,$(filter-out $(PROGRAMAS),$(wildcard src/*.c)))
-EXES      := build/thermofish.exe build/sim.exe build/cliente_min.exe
+EXES      := build/thermofish.exe build/alarm.exe build/sim.exe build/cliente_min.exe
 
-# alarm.exe e testes.exe existem a partir das etapas 4 e 5.
-ifneq ($(wildcard src/alarm.c),)
-EXES += build/alarm.exe
-endif
 TESTES := $(patsubst %.c,build/obj/%.o,$(wildcard tests/test_*.c))
 
 .PHONY: all run test clean

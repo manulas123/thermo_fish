@@ -10,12 +10,15 @@
 #include "alarme_proc.h"
 #include "alerta.h"
 #include "erro.h"
+#include "history.h"
 #include "monitor.h"
+#include "relatorio.h"
 #include "tempo.h"
 #include "transport.h"
 #include "ui.h"
 
 #define PULSO_MS 250
+#define PERIODO_AMOSTRA_MS 30000
 
 typedef struct {
     const Opcoes *o;
@@ -24,12 +27,13 @@ typedef struct {
     Monitor monitor;
     Alerta alerta;
     AlarmeProc alarme;
+    Historico historico;
     Ui ui;
 
     bool conectado, tem_dado, silenciado, sair;
     Estado estado;
     Mensagem ultima;                 /* último DATA */
-    ULONGLONG inicio, ultimo_dado, proximo_ponto;
+    ULONGLONG inicio, ultimo_dado, proximo_ponto, proxima_amostra;
     double grafico[UI_GRAFICO];
     bool tem_dia;
     SYSTEMTIME dia;
@@ -37,6 +41,9 @@ typedef struct {
     char aviso[256];
     bool editando;
     char edicao[24];
+    char lacuna[160];
+    bool paginando;
+    char pagina[2048];
 } App;
 
 /* Última mensagem para o usuário: linha de rodapé na tela, ou linha solta sem console. */
@@ -59,11 +66,32 @@ static void avisar_erro(App *a, const char *contexto, DWORD codigo)
     avisar(a, "ERRO em %.240s", texto);
 }
 
+/* Grava no histórico. Falha de disco é avisada, mas não para o monitoramento. */
+__attribute__((format(printf, 3, 4)))
+static void registrar(App *a, const char *evento, const char *fmt, ...)
+{
+    char dados[200];
+    va_list args;
+    SYSTEMTIME agora = tempo_agora();
+    va_start(args, fmt);
+    vsnprintf(dados, sizeof dados, fmt, args);
+    va_end(args);
+    DWORD erro = hist_registrar(&a->historico, &agora, evento, dados);
+    if (erro != 0) avisar_erro(a, "gravação do histórico", erro);
+}
+
+/* Avisa e também registra um erro. */
+static void erro_registrado(App *a, const char *contexto, DWORD codigo)
+{
+    avisar_erro(a, contexto, codigo);
+    registrar(a, "ERRO", "%s (codigo %lu)", contexto, codigo);
+}
+
 static void comandar(App *a, const char *corpo)
 {
     DWORD erro = a->transporte.write_line(&a->transporte, corpo);
     if (erro != 0 && a->conectado) {
-        avisar_erro(a, corpo, erro);
+        erro_registrado(a, corpo, erro);
     }
 }
 
@@ -89,7 +117,7 @@ static void tocar(App *a)
         break;
     }
     DWORD erro = alarme_tocar(&a->alarme, motivo);
-    if (erro != 0) avisar_erro(a, "alarm.exe", erro);
+    if (erro != 0) erro_registrado(a, "alarm.exe", erro);
     comandar(a, "ALARM,ON");
 }
 
@@ -100,6 +128,12 @@ static void aplicar_estado(App *a)
         return;
     }
     avisar(a, "Estado: %s -> %s", alerta_nome(a->estado), alerta_nome(novo));
+    if (a->tem_dado && !a->alerta.sem_sinal) {
+        registrar(a, "MUDANCA_ESTADO", "de=%s;para=%s;temp=%.2f;fora=%d", alerta_nome(a->estado),
+                  alerta_nome(novo), a->ultima.temp, alerta_fora(&a->alerta, a->ultima.temp));
+    } else {
+        registrar(a, "MUDANCA_ESTADO", "de=%s;para=%s", alerta_nome(a->estado), alerta_nome(novo));
+    }
     bool soava = alerta_soando(a->estado);
     a->estado = novo;
     a->silenciado = false;   /* um motivo novo sempre volta a soar */
@@ -107,7 +141,7 @@ static void aplicar_estado(App *a)
         tocar(a);
     } else if (soava) {
         DWORD erro = alarme_encerrar(&a->alarme);
-        if (erro != 0) avisar_erro(a, "encerramento de alarm.exe", erro);
+        if (erro != 0) erro_registrado(a, "encerramento de alarm.exe", erro);
         comandar(a, "ALARM,OFF");
     }
 }
@@ -126,6 +160,9 @@ static void atualizar_dia(App *a, double temp)
 
 static void definir_energia(App *a, bool presente)
 {
+    if (a->alerta.sem_energia == presente) {
+        registrar(a, "ENERGIA", "%s", presente ? "voltou" : "perdida");
+    }
     a->alerta.sem_energia = !presente;
 }
 
@@ -138,6 +175,11 @@ static void tratar_dado(App *a, const Mensagem *m)
     definir_energia(a, m->energia);
     alerta_temperatura(&a->alerta, m->temp, a->ultimo_dado);
     atualizar_dia(a, m->temp);
+    if (a->ultimo_dado >= a->proxima_amostra) {
+        registrar(a, "AMOSTRA", "temp=%.2f;estado=%s;porta=%d;energia=%d;fora=%d", m->temp,
+                  alerta_nome(alerta_estado(&a->alerta)), m->porta, m->energia, alerta_fora(&a->alerta, m->temp));
+        a->proxima_amostra = a->ultimo_dado + PERIODO_AMOSTRA_MS;
+    }
 }
 
 static void tratar_evento(App *a, const Evento *e)
@@ -152,7 +194,7 @@ static void tratar_evento(App *a, const Evento *e)
         break;
     case EV_DESCONECTADO:
         a->conectado = false;
-        if (e->erro != 0) avisar_erro(a, "conexão", e->erro);
+        if (e->erro != 0) erro_registrado(a, "conexão", e->erro);
         else avisar(a, "Sem dados; reconectando");
         break;
     case EV_MENSAGEM:
@@ -162,6 +204,7 @@ static void tratar_evento(App *a, const Evento *e)
             definir_energia(a, e->msg.tipo == MSG_PWR_OK);
         } else if (e->msg.tipo == MSG_ERR) {
             avisar(a, "Dispositivo: erro %s", e->msg.texto);
+            registrar(a, "ERRO", "dispositivo: %s", e->msg.texto);
         }
         break;
     }
@@ -181,6 +224,7 @@ static void concluir_faixa(App *a)
     a->alerta.max = max;
     enviar_faixa(a);
     avisar(a, "Faixa alterada para %.1f a %.1f °C", min, max);
+    registrar(a, "COMANDO", "faixa %.2f a %.2f", min, max);
 }
 
 static void tecla_edicao(App *a, char c)
@@ -205,15 +249,45 @@ static void silenciar(App *a)
     }
     a->silenciado = true;
     DWORD erro = alarme_silenciar(&a->alarme);
-    if (erro != 0) avisar_erro(a, "STOP para alarm.exe", erro);
+    if (erro != 0) erro_registrado(a, "STOP para alarm.exe", erro);
     comandar(a, "ALARM,OFF");
     avisar(a, "Alarme silenciado");
+    registrar(a, "COMANDO", "alarme silenciado");
+}
+
+static void abrir_pagina(App *a, char qual)
+{
+    Texto t;
+    bool integro;
+    SYSTEMTIME agora = tempo_agora();
+    texto_iniciar(&t, a->pagina, sizeof a->pagina);
+    DWORD erro;
+    if (qual == 'H') {
+        erro = rel_historico(a->o->logs, &agora, &t);
+    } else if (qual == 'V') {
+        erro = rel_verificacao(a->o->logs, &t, &integro);
+        registrar(a, "COMANDO", "verificacao %s", erro == 0 && integro ? "ok" : "com falha");
+    } else {
+        erro = rel_gerar(a->o->logs, &agora);
+        texto_f(&t, "Relatório gravado em %s\\relatorio.txt\n", a->o->logs);
+        registrar(a, "COMANDO", "relatorio");
+    }
+    if (erro != 0) {
+        erro_registrado(a, "consulta ao histórico", erro);
+        return;
+    }
+    a->paginando = true;
+    if (!a->ui.tela) avisar(a, "%s", a->pagina);
 }
 
 static void tratar_tecla(App *a, char c)
 {
     if (a->editando) {
         tecla_edicao(a, c);
+        return;
+    }
+    if (a->paginando) {
+        a->paginando = false;
         return;
     }
     switch (toupper((unsigned char)c)) {
@@ -223,6 +297,11 @@ static void tratar_tecla(App *a, char c)
         break;
     case 'A':
         silenciar(a);
+        break;
+    case 'H':
+    case 'R':
+    case 'V':
+        abrir_pagina(a, (char)toupper((unsigned char)c));
         break;
     case 'Q':
         a->sair = true;
@@ -258,8 +337,9 @@ static void desenhar(App *a, ULONGLONG agora)
         .min_faixa = a->alerta.min, .max_faixa = a->alerta.max,
         .tem_dia = a->tem_dia, .min_dia = a->min_dia, .max_dia = a->max_dia,
         .invalidas = monitor_invalidas(&a->monitor), .uptime_s = (agora - a->inicio) / 1000,
-        .alarme_em_s = -1, .origem = a->transporte.caminho, .aviso = a->aviso, .alerta_lacuna = "",
+        .alarme_em_s = -1, .origem = a->transporte.caminho, .aviso = a->aviso, .alerta_lacuna = a->lacuna,
         .digitando = a->editando ? a->edicao : NULL,
+        .pagina = a->paginando ? a->pagina : NULL,
     };
     if (a->estado == EST_ATENCAO) {
         ULONGLONG fim = a->alerta.fora_desde + a->alerta.tolerancia_ms;
@@ -302,6 +382,35 @@ static DWORD laco(App *a)
     return 0;
 }
 
+/* Abre o histórico, registra o início e acusa uma eventual lacuna de monitoramento. */
+static DWORD iniciar_historico(App *a)
+{
+    SYSTEMTIME agora = tempo_agora();
+    SYSTEMTIME ultimo;
+    /* antes de abrir: a própria abertura pode gravar um registro */
+    bool havia = hist_ultimo(a->o->logs, &ultimo);
+    DWORD erro = hist_abrir(&a->historico, a->o->logs, &agora);
+    if (erro != 0) return erro;
+    registrar(a, "INICIO", "faixa=%.2f a %.2f;tolerancia=%d;origem=%s", a->o->min, a->o->max,
+              a->o->tolerancia_s, a->transporte.caminho);
+    long long s = havia ? hist_lacuna(&ultimo, &agora) : 0;
+    if (s > 0) {
+        registrar(a, "LACUNA", "%lld s sem monitorar", s);
+        snprintf(a->lacuna, sizeof a->lacuna,
+                 "Sistema ficou %lld min sem monitorar — verifique os produtos", s / 60);
+    } else if (havia && tempo_segundos(&ultimo, &agora) < 0) {
+        registrar(a, "ERRO", "relogio do sistema esta atras do ultimo registro");
+    }
+    EstatisticaDia e;
+    if (rel_dia(a->o->logs, &agora, &e, NULL) == 0 && e.tem_temp) {
+        a->tem_dia = true;   /* mín/máx do dia continuam de onde pararam */
+        a->dia = agora;
+        a->min_dia = e.min;
+        a->max_dia = e.max;
+    }
+    return 0;
+}
+
 DWORD app_executar(const Opcoes *o, HANDLE parar)
 {
     static App a;   /* grande demais para a pilha */
@@ -318,9 +427,14 @@ DWORD app_executar(const Opcoes *o, HANDLE parar)
     if (erro != 0) {
         return erro;
     }
-    erro = monitor_iniciar(&a.monitor, &a.transporte, parar);
+    a.historico.arquivo = INVALID_HANDLE_VALUE;
+    erro = iniciar_historico(&a);
+    if (erro == 0) erro = monitor_iniciar(&a.monitor, &a.transporte, parar);
     if (erro == 0) {
         ui_iniciar(&a.ui);
+        if (!a.ui.tela && a.lacuna[0] != '\0') {
+            printf("%s\n", a.lacuna);
+        }
         erro = laco(&a);
 
         /* Encerramento: desliga os alarmes, para a leitora e só então libera os handles. */
@@ -328,9 +442,11 @@ DWORD app_executar(const Opcoes *o, HANDLE parar)
         DWORD erro_alarme = alarme_encerrar(&a.alarme);
         if (!SetEvent(parar) && erro == 0) erro = GetLastError();
         DWORD erro_monitor = monitor_encerrar(&a.monitor);
+        registrar(&a, "FIM", "codigo=%lu", erro);
         ui_encerrar(&a.ui);
         if (erro == 0) erro = erro_alarme != 0 ? erro_alarme : erro_monitor;
     }
+    hist_fechar(&a.historico);
     transport_destruir(&a.transporte);
     return erro;
 }

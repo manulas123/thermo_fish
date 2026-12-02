@@ -27,7 +27,7 @@ for %%f in (src\*.c) do if /i not "%%~nf"=="main" if /i not "%%~nf"=="alarm" set
 if not exist build mkdir build
 
 call :compilar thermofish src\main.c || exit /b 1
-if exist src\alarm.c call :compilar alarm src\alarm.c || exit /b 1
+call :compilar alarm src\alarm.c || exit /b 1
 call :compilar sim sim\sim.c || exit /b 1
 call :compilar cliente_min tests\cliente_min.c || exit /b 1
 
