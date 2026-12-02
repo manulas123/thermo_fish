@@ -28,3 +28,13 @@ envia `START,<motivo>`, `STOP` e `QUIT`. Não há órfão possível em dois caso
 espera, `TerminateProcess` como último recurso) e morte do pai (o pipe se rompe e o filho sai sozinho).
 Se a janela do alarme for fechada com o alarme ativo, o pai cria outra. O dispositivo também recebe
 `ALARM,ON` / `ALARM,OFF`.
+
+## Integridade do histórico e seu limite
+
+Cada linha guarda o hash da anterior e o próprio SHA-256. Isso **detecta** alteração, remoção ou troca de
+linhas no meio do arquivo.
+
+**Não detecta** truncamento do final, exclusão de um arquivo inteiro nem recálculo de todos os hashes: não
+há chave secreta, então quem altera o arquivo pode refazer a cadeia.
+
+**Melhoria futura:** HMAC com chave e/ou guardar o último hash fora da máquina.

@@ -247,3 +247,38 @@ no CLAUDE.md, `.gitattributes` (fim de linha correto do `build.bat` em qualquer 
 - O que não foi testado está listado em [testes.md](testes.md).
 
 **Revisão da dupla:** (preencher pela dupla)
+
+---
+
+## Prompt 3 — Etapas 7 e 8 | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:**
+
+> Execute as etapas 7 e 8 do docs/plano.md com as mesmas regras de autonomia, commit e push.
+>
+> Informações para a documentação:
+> - Divisão real da dupla: Emanuel Filipy — [o que o Emanuel fez de verdade, ex.: definiu requisitos da
+>   peixaria, conduziu a execução das etapas, testou os cenários]. Matheus Caetano — [o que o Matheus fez
+>   de verdade, ex.: revisou o código, testou a demo, montou slides e vídeo]. Use isso no README e nos
+>   campos "responsável" do docs/prompts.md. Não atribua tarefas além dessas.
+> - Limite do hash: documente no README e em docs/alertas.md (ou arquivo do histórico) que o encadeamento
+>   detecta alteração, remoção ou troca de linhas no meio do arquivo, mas não detecta truncamento do
+>   final, apagar um arquivo inteiro nem recálculo de todos os hashes, por não haver chave secreta. Cite
+>   como melhoria futura HMAC com chave e/ou guardar o último hash fora da máquina.
+> - Na Etapa 8, use também a lista "Não testado" que você me passou e confirme que a seção de Limitações
+>   do README está completa.
+
+## Etapa 7 — Documentação | 02/12/2026 | (responsável: preencher pela dupla) | ferramenta: Claude Code (Opus 5.5)
+
+**Prompt:** Prompt 3 acima, com o texto da seção "Etapa 7" de [plano.md](plano.md).
+
+**Resultado:** README.md completo, `mapa-syscalls.md`, `uso-de-ia.md`, `roteiro-video.md`, `slides.md` e o
+limite do hash em `alertas.md`.
+
+**Verificação automática:**
+
+- Linhas de `mapa-syscalls.md` geradas por busca no código, não à mão.
+- A divisão da dupla veio no prompt como modelo entre colchetes, com exemplos, sem as tarefas reais.
+  Para não inventar autoria, README e campos "responsável" ficaram "(preencher pela dupla)".
+
+**Revisão da dupla:** (preencher pela dupla)
