@@ -300,6 +300,8 @@ limite do hash em `alertas.md`.
   24 linhas íntegras.
 - Firmware compilado para ESP32 (304305 bytes, 23%); avisos vistos no fim da saída: só na biblioteca OneWire.
 - `mapa-syscalls.md` regenerado depois das correções.
-- Clone novo do GitHub, seguindo o README: CLONE_RESULTADO
+- Clone novo do GitHub, seguindo o README: `build.bat` e `mingw32-make` sem warnings, 29 de 29
+  testes nos dois, simulador + aplicativo e `--verify` OK, nenhum link quebrado no README. Feito nesta mesma
+  máquina, com gcc e make já instalados; a instalação do MSYS2 do zero não foi repetida.
 
 **Revisão da dupla:** (preencher pela dupla)
